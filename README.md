@@ -2,6 +2,8 @@
 
 Play two-player Pokémon battles and trades over Celio from a Nintendo DS Lite. Slot 1 and Slot 2 support all original English retail revisions of Pokémon Ruby, Sapphire, Emerald, FireRed, and LeafGreen.
 
+**[Download 1.0.0](https://github.com/ColtinDS/GBARunner-3-Celio-1.0.0/releases/tag/v1.0.0)**
+
 ## Before you start
 
 The first session takes the most setup. Prepare the flashcart's microSD card, flash the ESP32-S3 once, and set up the Windows bridge. After that, open the bridge, run the Wi-Fi check, and join your partner's room before talking to the Cable Club attendant.

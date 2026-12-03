@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GBARunner 3 Celio</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <div>
+        <h1>GBARunner 3 Celio</h1>
+        <p>Pokémon battles and trades over a two-player Celio room</p>
+      </div>
+      <button id="quit" class="quiet" disabled>Quit bridge</button>
+    </header>
+    <p id="notice" class="notice" role="status">In Windows, double-click <strong>Open Celio Bridge.cmd</strong> to open the bridge.</p>
+
+    <div class="grid">
+      <section aria-labelledby="device-heading">
+        <h2 id="device-heading">Connect the ESP32-S3</h2>
+        <label for="port">Serial port</label>
+        <div class="port-controls">
+          <select id="port" disabled><option value="">Select a port</option></select>
+          <button id="refresh" class="quiet" disabled>Refresh</button>
+        </div>
+        <button id="serial" class="primary" disabled>Open port</button>
+        <p id="serial-status" class="status" role="status">Waiting for the local bridge.</p>
+        <p class="hint">Wait for <strong>DS Wi-Fi round trip passed</strong> and <strong>partner present</strong> before talking to the Cable Club attendant.</p>
+      </section>
+
+      <section aria-labelledby="room-heading">
+        <h2 id="room-heading">Celio room</h2>
+        <div class="room-controls">
+          <button id="create" class="primary" disabled>Create room</button>
+          <form id="join-form">
+            <label for="code" class="sr-only">Four-digit room code</label>
+            <input id="code" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"
+                   autocomplete="off" placeholder="Room code" required disabled>
+            <button id="join" class="quiet" disabled>Join</button>
+          </form>
+        </div>
+        <p id="room-status" class="status" role="status">Create a room or enter a four-digit code.</p>
+        <div id="joined" class="room-actions" hidden>
+          <output id="room-code" aria-label="Your room code"></output>
+          <button id="copy" class="quiet" disabled>Copy code</button>
+          <button id="leave" class="quiet" disabled>Leave room</button>
+        </div>
+        <p id="link-status" class="hint">The link starts automatically when you choose an activity at the counter.</p>
+        <button id="stop-link" class="quiet" disabled hidden>Stop link</button>
+      </section>
+    </div>
+
+    <section class="activity" aria-labelledby="activity-heading">
+      <h2 id="activity-heading">Activity</h2>
+      <pre id="activity" tabindex="0" aria-label="Bridge activity log">Waiting for the local bridge.</pre>
+    </section>
+  </main>
+</body>
+</html>

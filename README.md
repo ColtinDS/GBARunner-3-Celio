@@ -4,6 +4,8 @@ Play two-player Pokémon battles and trades over Celio from a Nintendo DS Lite. 
 
 ## Before you start
 
+The first session takes the most setup. Prepare the flashcart's microSD card, flash the ESP32-S3 once, and set up the Windows bridge. After that, open the bridge, run the Wi-Fi check, and join your partner's room before talking to the Cable Club attendant.
+
 - You need a DS Lite, an R4 with a working microSD card, and your game. Use a game file for Slot 1 or a GBA cartridge for Slot 2.
 - You need an internet-connected Windows PC, an ESP32-S3 running the included relay firmware, and a USB cable that carries data.
 - You need a second player in the same Celio room. The tested partner setup used a GBA with a GB-Link adapter and its Celio app.
@@ -15,6 +17,8 @@ In Windows, right-click the handoff ZIP, select **Extract All**, and open the ex
 **Supply your own 16 KiB GBA BIOS dump from your hardware. Name it `bios.bin` and copy it to `_gba/bios.bin` on your R4 microSD card.** Create the `_gba` folder if needed.
 
 Choose the guide for how you want to load your game. The filename includes **Slot 1** or **Slot 2** so you can identify the runner when you copy it to the card.
+
+The DS Lite is hardware-tested. DSi, 2DS, and 3DS are untested with this release. To try one, use a compatible Slot 1 flashcart and launch `GBARunner 3 Celio 1.0.0 Slot 1.nds` with `rom.gba` beside it on the flashcart's microSD card. The Slot 2 runner requires a DS Lite with a GBA cartridge.
 
 | Choose | If you want to play from |
 | --- | --- |

@@ -61,7 +61,9 @@ If the board does not appear or connect, see the [ESP32-S3 README](ESP32-S3/READ
 
 ## How the Celio link works
 
-When you launch a game, the DS ARM9 identifies the title and checks that the link code matches a known signature. It uses the ROM revision where the hook requires it. On a match, GBARunner3 patches its in-memory view of the game to intercept selected wired-link routines. The hook definitions are part of the runner. The changes live in DS memory for that session and are applied again the next time a matching game starts.
+In DS mode, the ARM9 runs the GBA game. At launch, it identifies the title and checks that the link code matches a known signature. It uses the ROM revision where the hook requires it. On a match, GBARunner3 patches its in-memory view of the game to intercept selected wired-link routines. The hook definitions are part of the runner. The changes live in DS memory for that session and are applied again the next time a matching game starts.
+
+The ARM7 handles audio and the Wi-Fi connection to the ESP32-S3. Both the Slot 1 and Slot 2 runners work this way.
 
 When you use the Cable Club, the hooks exchange multiplayer commands over DS Wi-Fi with the ESP32-S3. The ESP32-S3 passes them over USB to the PC bridge, which connects to Celio. This approach implements the link at the game-routine level. Ashton is working on a separate approach aimed at emulating the GBA link hardware directly.
 

@@ -79,7 +79,10 @@ Four-player Multi Battles are untested. The 1.0.0 relay provides two player seat
 | FireRed | Rev 0, Rev 1 |
 | LeafGreen | Rev 0, Rev 1 |
 
-Ruby and Sapphire rev 0, rev 1, and rev 2 passed hardware revision checks. Local boot, save-path, and relay checks also passed for Ruby rev 2, Sapphire rev 2, and Emerald rev 0. FireRed and LeafGreen passed Single Battles, Double Battles, and trades on a DS Lite with both runner files. LeafGreen rev 1 was explicitly confirmed on hardware.
+Ruby and Sapphire rev 0, rev 1, and rev 2 passed hardware revision checks. Local boot, save-path, and relay checks also passed for Ruby rev 2, Sapphire rev 2, and Emerald rev 0. FireRed and LeafGreen passed Single Battles, Double Battles, and trades on a DS Lite with both runner files. 
+
+LeafGreen rev 1 was explicitly confirmed on hardware. 
+Local tests confirmed that Celio hooks install on both 1.0.0 runners for retail English FireRed rev 0 and rev 1, and LeafGreen rev 0.
 
 The browser bridge passed local tests with a simulated COM port and Celio reference server. These covered a Wi-Fi check, room controls, automatic seat requests, and the linked command exchange for both runners.
 

@@ -38,6 +38,7 @@ input, select { background: #101b2b; color: #edf3f9; border: 1px solid #637b96; 
 :focus-visible { outline: 2px solid #d3fff1; outline-offset: 3px; }
 .port-controls, .room-controls, .room-actions, form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .port-controls select { flex: 1 1 8rem; }
+.room-controls select { width: auto; }
 .room-controls form { flex: 1 1 11rem; }
 .room-controls input { flex: 1 1 6rem; }
 #serial { margin: .7rem 0 0; }

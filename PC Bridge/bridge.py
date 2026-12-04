@@ -17,6 +17,7 @@ import serial
 import socketio
 from serial.tools import list_ports
 
+from celio_link import MAX_PLAYERS
 from celio_relay import RubyRelaySession, requests_seat
 
 
@@ -46,7 +47,9 @@ class CelioRooms:
         self.notify(event, None)
         return True
 
-    def enter(self, code=None):
+    def enter(self, code=None, players=2):
+        if code is None and (type(players) is not int or not 2 <= players <= MAX_PLAYERS):
+            raise ValueError("Choose 2, 3, or 4 players.")
         if code is not None and not ROOM_CODE.fullmatch(code):
             raise ValueError("Enter the four-digit room code.")
         if not self.socket.connected:
@@ -54,7 +57,7 @@ class CelioRooms:
             self.socket.connect(self.server, transports=["websocket"],
                                 auth={"clientId": self.identity}, wait_timeout=5)
         try:
-            event, value = ("sessionCreate", 2) if code is None else ("sessionJoin", code)
+            event, value = ("sessionCreate", players) if code is None else ("sessionJoin", code)
             result = self.socket.call(event, value, timeout=5)
         except socketio.exceptions.TimeoutError:
             self.socket.disconnect()
@@ -197,7 +200,7 @@ class Bridge:
         self.room_full = False
         self.room_pending = False
         self.pending_partner = None
-        self.room_state = "Create or join a two-player room."
+        self.room_state = "Create or join a Celio room."
         self.ruby_running = False
         self.ruby_used_room = False
         self.ruby_session = None
@@ -265,12 +268,15 @@ class Bridge:
             if self.room_id or self.room_pending or self.ruby_running:
                 raise ValueError("Finish or leave the current room first.")
             code = None
+            players = 2
+            if action == "create_room":
+                players = command.get("players", 2)
             if action == "join_room":
                 code = command.get("code")
                 if not isinstance(code, str) or not ROOM_CODE.fullmatch(code):
                     raise ValueError("Enter the four-digit room code.")
             self.pending_partner = None
-            self.room_task(lambda: self.room.enter(code), "entered",
+            self.room_task(lambda: self.room.enter(code, players), "entered",
                            f"Joining room {code}…" if code else "Creating a Celio room…")
         elif action == "leave_room":
             if not self.room_id or self.room_pending or self.ruby_running:
@@ -324,7 +330,7 @@ class Bridge:
             self.pending_partner = None
             self.ruby_session = None
             self.ruby_used_room = False
-            suffix = "partner present" if self.room_full else "waiting for a partner"
+            suffix = "all players present" if self.room_full else "waiting for players"
             self.room_state = f"Room {self.room_id} · {suffix}"
             self.log(f"Celio  Joined room {self.room_id} ({suffix})")
         elif event in ("left", "closed", "disconnected"):
@@ -349,7 +355,7 @@ class Bridge:
                 self.room_full = full
                 if not full and self.ruby_running:
                     self.ruby_session.stop.set()
-                suffix = "partner present" if full else "waiting for a partner"
+                suffix = "all players present" if full else "waiting for players"
                 self.room_state = f"Room {self.room_id} · {suffix}"
                 self.log(f"Celio  {self.room_state}")
 

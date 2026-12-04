@@ -15,7 +15,7 @@ struct RubyMailbox {
     RubyMailboxSlot fromPc;
     RubyMailboxSlot fromDs;
     alignas(32) uint16_t commands[RubyCommandQueue][8];
-    alignas(32) uint16_t peerCommands[RubySendWindow][8];
+    alignas(32) uint16_t peerCommands[RubySendWindow][RubyPeerWords];
     // Separate cache lines for the ARM9 request and the ARM7 acknowledgment.
     alignas(32) volatile uint32_t radioRequest;
     alignas(32) volatile uint32_t radioActive;

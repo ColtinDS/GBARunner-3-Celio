@@ -253,7 +253,10 @@ SECTIONS
 	{
 		__ewram_bss_start = ABSOLUTE(.);
 		__ewram_bss_start__ = ABSOLUTE(.);
-		*(.ewram.bss*)
+		*(EXCLUDE_FILE (*Sio.o) .ewram.bss*)
+		/* Keep smaller cable state after the page-aligned ROM cache. */
+		*(.celio.state)
+		*(.ewram.bss.sioTrace)
 		. = ALIGN(4);    /* REQUIRED. LD is flaky without it. */
 		/* Memory-only RFU diagnostics: kept INSIDE the bss/MPU data window,
 		   at the very end so no existing symbol moves. */

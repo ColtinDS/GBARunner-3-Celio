@@ -12,7 +12,7 @@
     <header class="page-header">
       <div>
         <h1>GBARunner 3 Celio</h1>
-        <p>Pokémon battles and trades over a two-player Celio room</p>
+        <p>Pokémon battles and trades over Celio</p>
       </div>
       <button id="quit" class="quiet" disabled>Quit bridge</button>
     </header>
@@ -28,12 +28,18 @@
         </div>
         <button id="serial" class="primary" disabled>Open port</button>
         <p id="serial-status" class="status" role="status">Waiting for the local bridge.</p>
-        <p class="hint">Wait for <strong>DS Wi-Fi round trip passed</strong> and <strong>partner present</strong> before talking to the Cable Club attendant.</p>
+        <p class="hint">Wait for <strong>DS Wi-Fi round trip passed</strong> and <strong>all players present</strong> before talking to the Cable Club attendant.</p>
       </section>
 
       <section aria-labelledby="room-heading">
         <h2 id="room-heading">Celio room</h2>
         <div class="room-controls">
+          <label for="players" class="sr-only">Room size</label>
+          <select id="players" disabled>
+            <option value="2">2 players</option>
+            <option value="3">3 players</option>
+            <option value="4">4 players</option>
+          </select>
           <button id="create" class="primary" disabled>Create room</button>
           <form id="join-form">
             <label for="code" class="sr-only">Four-digit room code</label>

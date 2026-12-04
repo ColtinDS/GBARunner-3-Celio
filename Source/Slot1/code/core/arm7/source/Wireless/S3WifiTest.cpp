@@ -123,19 +123,23 @@ void resetRubyTransport(u32 epoch)
     setRubyInput(packet);
 }
 
-void acceptRubyPeer(RubyPacket& packet)
+void acceptRubyPeer(RubyPeerPacket& incoming, bool multiPeer)
 {
     const u32 delivered = rubyOutput().acknowledgment;
     if (delivered > sRubyPeerAck && delivered <= sRubyPeerHigh)
         sRubyPeerAck = delivered;
 
+    auto& packet = incoming.first;
     const u32 sequence = packet.sequence;
     if (sequence > sRubyPeerHigh && sequence - sRubyPeerAck <= RubySendWindow)
     {
         const unsigned index = (sequence - 1) % RubySendWindow;
         if (sRubyPeerPending[index] != sequence)
         {
-            memcpy(sRubyBox->peerCommands[index], packet.words, sizeof(packet.words));
+            auto& words = sRubyBox->peerCommands[index];
+            memcpy(words, packet.words, sizeof(packet.words));
+            if (multiPeer)
+                memcpy(words + 8, incoming.extraWords, sizeof(incoming.extraWords));
             sRubyPeerPending[index] = sequence;
         }
         while (sRubyPeerHigh - sRubyPeerAck < RubySendWindow &&
@@ -377,12 +381,18 @@ void receiveFrame(const u8* frame, u32 length)
         else if (sStage == Stage::Celio && sHello == Hello::WaitPong &&
                  bytes == 4 && memcmp(payload, "PONG", 4) == 0)
             sHello = Hello::Confirm;
-        else if (sStage == Stage::Celio && bytes == sizeof(RubyPacket))
+        else if (sStage == Stage::Celio && (bytes == sizeof(RubyPacket) || bytes == sizeof(RubyPeerPacket)))
         {
-            RubyPacket packet;
-            memcpy(&packet, payload, sizeof(packet));
+            RubyPeerPacket incoming;
+            memcpy(&incoming, payload, bytes);
+            auto& packet = incoming.first;
+            const unsigned players = rubyPlayerCount(packet.flags);
+            const bool multiPeer = bytes == sizeof(RubyPeerPacket);
             if (packet.magic == RubyFromPc && packet.epoch == sRubyEpoch &&
-                !(packet.flags & ~127u) && packet.acknowledgment <= sRubyHighestSent)
+                !(packet.flags & ~1023u) && players <= RubyMaxPlayers &&
+                rubyPlayerSeat(packet.flags) < players &&
+                multiPeer == (players > 2 && packet.sequence != 0) &&
+                packet.acknowledgment <= sRubyHighestSent)
             {
                 sRubyReplyAt = sFrame;
                 if (packet.acknowledgment > sPcState.acknowledgment)
@@ -392,7 +402,7 @@ void receiveFrame(const u8* frame, u32 length)
                 packet.flags |= sPcState.flags;
                 if ((packet.flags & RubyStopped) && (!sRubyStopAt || sFrame + 8 < sRubyStopAt))
                     sRubyStopAt = sFrame + 8;
-                acceptRubyPeer(packet);
+                acceptRubyPeer(incoming, multiPeer);
                 setRubyInput(packet);
             }
         }
@@ -544,7 +554,7 @@ void sendForStage()
             if (sRubySent < ack || (sRubySent > ack && sFrame >= sRubyRetryAt))
                 sRubySent = ack;
             packet.sequence = 0;
-            packet.flags |= RubyPeerWindow;
+            packet.flags |= RubyPeerWindow | RubyMultiPeer;
             if ((sPcState.flags & RubyLinked) && !(packet.flags & RubyClosed) &&
                 sRubySent < newest && sRubySent - ack < RubySendWindow)
             {

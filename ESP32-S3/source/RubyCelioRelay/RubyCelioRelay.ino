@@ -12,7 +12,8 @@ uint32_t epoch;
 bool pongPending;
 bool listening;
 
-char usbLine[sizeof(TO_RUBY) - 1 + sizeof(RubyPacket) * 2];
+constexpr unsigned toRubyPrefix = sizeof(TO_RUBY) - 1;
+char usbLine[toRubyPrefix + sizeof(RubyPeerPacket) * 2];
 unsigned usbLength;
 bool discardLine;
 
@@ -36,19 +37,21 @@ void handleSerialLine() {
         Serial.println("SENT_TO_DS PONG");
         return;
     }
-    if (!epoch || usbLength != sizeof(usbLine) || memcmp(usbLine, TO_RUBY, sizeof(TO_RUBY) - 1) != 0)
+    if (!epoch || (usbLength != toRubyPrefix + sizeof(RubyPacket) * 2 &&
+                   usbLength != sizeof(usbLine)) || memcmp(usbLine, TO_RUBY, toRubyPrefix) != 0)
         return;
-    RubyPacket packet;
+    const unsigned length = (usbLength - toRubyPrefix) / 2;
+    RubyPeerPacket packet;
     auto* raw = reinterpret_cast<uint8_t*>(&packet);
-    for (unsigned i = 0; i < sizeof(packet); ++i) {
-        const unsigned start = sizeof(TO_RUBY) - 1 + i * 2;
+    for (unsigned i = 0; i < length; ++i) {
+        const unsigned start = toRubyPrefix + i * 2;
         const int hi = hexDigit(usbLine[start]);
         const int lo = hexDigit(usbLine[start + 1]);
         if (hi < 0 || lo < 0) return;
         raw[i] = (hi << 4) | lo;
     }
-    if (packet.magic == RubyFromPc && packet.epoch == epoch)
-        sendDs(&packet, sizeof(packet));
+    if (packet.first.magic == RubyFromPc && packet.first.epoch == epoch)
+        sendDs(raw, length);
 }
 
 void receiveDs(int length) {

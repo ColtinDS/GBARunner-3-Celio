@@ -1,10 +1,10 @@
-# Rebuild the handoff
+# Rebuild GBARunner 3 Celio 1.1.0
 
 The two runner source trees are in Source. Each contains the ARM7, ARM9, bootstrap, and bundled libtwl components. They share the bundled libnds 1.8.3 prefix. The verified builds use devkitARM GCC 16.1.0 and ndstool 2.3.1.
 
 ## Nintendo DS runners
 
-From this folder in devkitPro MSYS2 Bash, select the script for the runner you want. Pass an absolute build output path without spaces. Each script creates its own fresh subdirectory, saves `GBARunner 3 Celio 1.0.0 Slot 1.nds` or `GBARunner 3 Celio 1.0.0 Slot 2.nds` there, and prints its SHA-256 hash.
+From this folder in devkitPro MSYS2 Bash, select the script for the runner you want. Pass an absolute build output path without spaces. Each script creates its own fresh subdirectory, saves `GBARunner 3 Celio 1.1.0 Slot 1.nds` or `GBARunner 3 Celio 1.1.0 Slot 2.nds` there, and prints its SHA-256 hash.
 
     bash Source/rebuild-slot1.sh /c/nds-build
     bash Source/rebuild-slot2.sh /c/nds-build
@@ -20,9 +20,9 @@ To install the included firmware image, follow the [ESP32-S3 setup guide](ESP32-
 
 The sketch is in ESP32-S3/source/RubyCelioRelay. To compile with Arduino CLI and Espressif ESP32 core 3.3.12, run this from the handoff root.
 
-    arduino-cli compile --fqbn esp32:esp32:esp32s3 --output-dir .\esp32-build .\ESP32-S3\source\RubyCelioRelay
+    arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashMode=dio,FlashSize=4M,CDCOnBoot=default --output-dir .\esp32-build .\ESP32-S3\source\RubyCelioRelay
 
-The verified settings were ESP32-S3 Dev Module, 4 MB flash, DIO, 80 MHz and USB CDC On Boot disabled.
+The verified settings were ESP32-S3 Dev Module, 4 MB flash, DIO, 80 MHz and USB CDC On Boot disabled. The merged flash image is named RubyCelioRelay.ino.merged.bin in the build output.
 
 ## Windows browser bridge
 

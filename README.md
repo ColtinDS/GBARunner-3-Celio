@@ -4,6 +4,8 @@ Play Pokémon with **1–4 players** on a Nintendo DS Lite. Play solo directly i
 
 **[Download 1.1.0](https://github.com/ColtinDS/GBARunner-3-Celio/releases/tag/v1.1.0)**
 
+Under **Assets**, download `GBARunner.3.Celio.1.1.0.zip`.
+
 ## Before you start
 
 The first session takes the most setup. Prepare the flashcart's microSD card, flash the ESP32-S3 once, and set up the Windows bridge. After that, open the bridge, run the Wi-Fi check, and join a room before talking to the Cable Club attendant.

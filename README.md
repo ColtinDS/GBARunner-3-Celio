@@ -93,6 +93,8 @@ The multiplayer runners also passed local loopback tests with all four seats on 
 | FireRed | Rev 0, Rev 1 |
 | LeafGreen | Rev 0, Rev 1 |
 
+I may look into Celio support for other language versions and specific ROM hacks in the future.
+
 Ruby and Sapphire rev 0, rev 1, and rev 2 passed hardware revision checks. Local boot, save-path, and relay checks also passed for Ruby rev 2, Sapphire rev 2, and Emerald rev 0. FireRed and LeafGreen passed Single Battles, Double Battles, and trades on a DS Lite with both runner files.
 
 LeafGreen rev 1 was explicitly confirmed on hardware. FireRed rev 0 was explicitly confirmed on hardware.

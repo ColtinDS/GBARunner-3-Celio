@@ -105,3 +105,9 @@ The browser bridge passed local tests with a simulated COM port and Celio refere
 ## AI assistance
 
 The Celio integration used AI assistance during development and documentation. The DS Lite results reported in this guide come from hands-on testing.
+
+## Credits
+
+- **Gericom**: Creator of [GBARunner3](https://github.com), the GBA hypervisor used as the foundation for this runner.
+- **Celio-Link**: Creators of the [Celio](https://github.com) online linking platform and server infrastructure.
+- **Ashton**: For ongoing work on direct GBA link hardware emulation.

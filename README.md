@@ -108,6 +108,6 @@ The Celio integration used AI assistance during development and documentation. T
 
 ## Credits
 
-- **Gericom**: Creator of [GBARunner3](https://github.com), the GBA hypervisor used as the foundation for this runner.
-- **Celio-Link**: Creators of the [Celio](https://github.com) online linking platform and server infrastructure.
+- **Gericom**: Creator of [GBARunner3](https://github.com/Gericom/GBARunner3), the GBA hypervisor used as the foundation for this runner.
+- **Celio-Link**: Creators of the [Celio](https://github.com/Celio-Link) online linking platform and server infrastructure.
 - **Ashton**: For ongoing work on direct GBA link hardware emulation.

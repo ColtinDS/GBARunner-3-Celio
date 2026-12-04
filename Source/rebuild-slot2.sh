@@ -39,9 +39,9 @@ make "${args[@]}" CPPFLAGS=-DGBAR3_S3_WIFI_TEST checkcorearm9
 make "${args[@]}" CPPFLAGS=-DGBAR3_S3_WIFI_TEST checkarm7
 make "${args[@]}" 'LD=arm-none-eabi-g++ -Wl,-u,_dldi_start' checkarm9
 
-nds="$scratch/GBARunner 3 Celio 1.0.0 Slot 2.nds"
+nds="$scratch/GBARunner 3 Celio 1.1.0 Slot 2.nds"
 ndstool -c "$nds" -7 "$code/core/arm7/GBARunner3.elf" \
     -9 "$code/bootstrap/arm9/GBARunner3.elf" \
-    -b "$legacy/icon.bmp" "FRLG Rev 1 Slot 2;Celio Test;http://devkitpro.org"
+    -b "$legacy/icon.bmp" "Celio Multi Slot 2;Celio Test;http://devkitpro.org"
 sha256sum "$nds"
 

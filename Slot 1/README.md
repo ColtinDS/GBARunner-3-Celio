@@ -2,7 +2,7 @@
 
 Use this runner to play a game file from the R4 microSD card.
 
-1. Copy `GBARunner 3 Celio 1.0.0 Slot 1.nds` to the first level of the R4 microSD card, next to the R4's existing files.
+1. Copy `GBARunner 3 Celio 1.1.0 Slot 1.nds` to the first level of the R4 microSD card, next to the R4's existing files.
 2. Copy your game file beside it and name it `rom.gba`. To continue an existing game, copy that game's matching save beside it as `rom.sav`. The runner creates a save file for a fresh game.
 3. Supply your own 16 KiB GBA BIOS dump from your hardware and put it in the card's `_gba` folder as `bios.bin`.
 
@@ -10,7 +10,7 @@ If the card shows up as `F:` in Windows, it should look like this. The drive let
 
 ```text
 F:\
-  GBARunner 3 Celio 1.0.0 Slot 1.nds
+  GBARunner 3 Celio 1.1.0 Slot 1.nds
   rom.gba
   rom.sav                 (if you have an existing save)
   _gba\

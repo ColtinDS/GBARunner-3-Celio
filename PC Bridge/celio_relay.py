@@ -5,10 +5,11 @@ from struct import Struct
 from threading import Event, Lock
 from time import monotonic
 
-from celio_link import Phase, RubyCelioLink, RubyLinkError
+from celio_link import MAX_PLAYERS, Phase, RubyCelioLink, RubyLinkError
 
 
 WIRE = Struct("<HHIII8H")
+PEER_FRAME_WIRE = Struct("<HHIII24H")
 FROM_DS = 0x3144
 FROM_PC = 0x3150
 READY = 1
@@ -17,6 +18,7 @@ CLOSED = 4
 OVERFLOW = 8
 PEER_WINDOW = 16
 REOPEN = 32
+MULTI_PEER = 64
 SEAT_ASSIGNED = 1
 CHILD = 2
 START = 4
@@ -24,6 +26,9 @@ PERMIT = 8
 LINKED = 16
 STOPPED = 32
 RESTART = 64
+SEAT_HIGH = 1 << 9
+PLAYER_COUNT_MASK = 3 << 7
+ROOM_SETTINGS = SEAT_ASSIGNED | CHILD | SEAT_HIGH | PLAYER_COUNT_MASK
 QUEUE_SIZE = 128
 SEND_WINDOW = 8
 CELIO_BATCH_WORD_BLOCKS = 12
@@ -37,7 +42,7 @@ def read_ds_record(line):
         magic, flags, epoch, seq, ack, *words = WIRE.unpack(bytes.fromhex(line[10:]))
     except (ValueError, TypeError):
         return None
-    if magic != FROM_DS or not epoch or flags & ~63:
+    if magic != FROM_DS or not epoch or flags & ~(READY | CONNECTED | CLOSED | OVERFLOW | PEER_WINDOW | REOPEN | MULTI_PEER):
         return None
     return flags, epoch, seq, ack, words
 
@@ -55,6 +60,7 @@ class RubyRelayTransport:
         self._epoch = 0
         self._last_poll = 0
         self._bridge = 0
+        self._peers = ()
         self._reset_stream()
 
     def _reset_stream(self):
@@ -68,6 +74,7 @@ class RubyRelayTransport:
         self._incoming = deque()
         self._pending_ds = {}
         self._outgoing = deque()
+        self._queued_by_seat = [deque() for _ in range(MAX_PLAYERS)]
 
     def exchange(self, line):
         record = read_ds_record(line)
@@ -79,7 +86,7 @@ class RubyRelayTransport:
                 next_epoch = self._epoch + 1 if self._epoch < 0xFFFFFFFF else 1
                 if not self._bridge & RESTART or epoch != next_epoch:
                     return None
-                self._bridge &= SEAT_ASSIGNED | CHILD
+                self._bridge &= ROOM_SETTINGS
                 self._reset_stream()
             self._epoch = epoch
             self._last_poll = monotonic()
@@ -99,12 +106,27 @@ class RubyRelayTransport:
                     self._peer_ack = ack
                     self._peer_retry_at = self._poll_count + SEND_WINDOW
                 sequence, data = self._peer_response()
-            reply = WIRE.pack(FROM_PC, self._bridge, epoch, sequence, self._received, *data)
+            wire = PEER_FRAME_WIRE if len(data) == 24 else WIRE
+            reply = wire.pack(FROM_PC, self._bridge, epoch, sequence, self._received, *data)
         return b"TO_RUBY " + reply.hex().upper().encode("ascii") + b"\n"
+
+    def _next_peer_frame(self):
+        # Keep independent per-seat queues and take one command from each.
+        # Once numbered, the whole frame stays intact until the DS acknowledges it.
+        if not any(self._queued_by_seat[seat] for seat in self._peers):
+            return False
+        words = ()
+        for seat in self._peers:
+            queue = self._queued_by_seat[seat]
+            words += queue.popleft() if queue else ZERO
+        if len(self._peers) == 2:
+            words += ZERO
+        self._outgoing.append(words)
+        return True
 
     def _peer_response(self):
         if not self._game & PEER_WINDOW:
-            if not self._outgoing:
+            if not self._outgoing and not self._next_peer_frame():
                 return self._sent, ZERO
             self._sent = self._peer_ack + 1
             return self._sent, self._outgoing[0]
@@ -114,7 +136,7 @@ class RubyRelayTransport:
             self._peer_next = self._peer_ack + 1
             self._peer_retry_at = self._poll_count + SEND_WINDOW
         index = self._peer_next - self._peer_ack - 1
-        if index >= min(SEND_WINDOW, len(self._outgoing)):
+        if index >= SEND_WINDOW or (index == len(self._outgoing) and not self._next_peer_frame()):
             return 0, ZERO
         sequence = self._peer_next
         self._peer_next += 1
@@ -125,7 +147,8 @@ class RubyRelayTransport:
 
     def traffic(self):
         with self._lock:
-            return self._received, self._peer_ack, self._peer_ack + len(self._outgoing)
+            unsent = max((len(commands) for commands in self._queued_by_seat), default=0)
+            return self._received, self._peer_ack, self._peer_ack + len(self._outgoing) + unsent
 
     def accepted_commands(self):
         with self._lock:
@@ -135,6 +158,11 @@ class RubyRelayTransport:
         with self._lock:
             return self._epoch, self._game, self._last_poll
 
+    def assign_seat(self, seat, count):
+        with self._lock:
+            self._peers = tuple(player for player in range(count) if player != seat)
+            self._bridge |= SEAT_ASSIGNED | ((seat & 1) << 1) | ((seat & 2) << 8) | ((count - 2) << 7)
+
     def add_flags(self, flags):
         with self._lock:
             self._bridge |= flags
@@ -143,11 +171,12 @@ class RubyRelayTransport:
         with self._lock:
             return [self._incoming.popleft() for _ in range(min(CELIO_BATCH_WORD_BLOCKS, len(self._incoming)))]
 
-    def return_command(self, words):
+    def return_command(self, seat, words):
         with self._lock:
-            if len(self._outgoing) == QUEUE_SIZE:
-                raise RubyLinkError("The DS stopped acknowledging peer commands.")
-            self._outgoing.append(words)
+            queue = self._queued_by_seat[seat]
+            if len(queue) + len(self._outgoing) >= QUEUE_SIZE:
+                raise RubyLinkError(f"The DS stopped acknowledging commands from player {seat + 1}.")
+            queue.append(words)
 
 
 class RubyRelaySession:
@@ -179,15 +208,18 @@ class RubyRelaySession:
             self.link.start()
         for event, value in self.link.poll():
             if event == "seat":
-                self.transport.add_flags(SEAT_ASSIGNED | (CHILD if value else 0))
-                self.notify("log", f"RSEFRLG  Celio assigned seat {value}.")
+                seat, count = value
+                if count > 2 and not game & MULTI_PEER:
+                    raise RubyLinkError("This room requires the GBARunner 3 Celio 1.1.0 runner.")
+                self.transport.assign_seat(seat, count)
+                self.notify("log", f"RSEFRLG  Assigned player {seat + 1} of {count}.")
             elif event == "start_handshake":
                 self.transport.add_flags(START | (0 if value else PERMIT))
                 self.notify("log", "RSEFRLG  Celio started the link handshake.")
             elif event == "connect_link":
                 self.transport.add_flags(PERMIT)
             elif event == "command":
-                self.transport.return_command(value)
+                self.transport.return_command(*value)
 
         if game & READY and not game & REOPEN and self.link.phase is Phase.GAME_READY:
             self.link.game_ready()
@@ -205,13 +237,13 @@ class RubyRelaySession:
                 self.link.reconnect()
                 self.transport.add_flags(RESTART)
                 self.forwarded = 0
-                self.notify("log", "RSEFRLG  Both players closed the cable link. Waiting for the next handshake in this room.")
+                self.notify("log", "RSEFRLG  The players closed the cable link. Waiting for the next handshake in this room.")
                 return True
             now = monotonic()
             if now >= self.report_at:
                 accepted, applied, pending_total = self.transport.traffic()
                 self.notify("log", f"RSEFRLG  DS to PC {accepted}, to Celio {self.forwarded}. "
-                                    f"Peer to DS game {applied}/{pending_total}.")
+                                    f"Peer frames applied by the DS {applied}/{pending_total}.")
                 self.report_at = now + 4
         return True
 

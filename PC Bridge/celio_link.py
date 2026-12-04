@@ -1,4 +1,4 @@
-"""Two-player Celio endpoint for RSE eight-word cable commands."""
+"""Celio endpoint for eight-word cable commands."""
 
 from enum import Enum, auto
 from queue import Empty, Full, Queue
@@ -23,6 +23,7 @@ DATA_SIZE = SEAT_BLOCK.size * BLOCKS_PER_PACKET
 EMPTY_BLOCK = SEAT_BLOCK.pack(0xFF, *([0] * 8))
 MAX_BATCH = 1024
 MAX_SEQUENCE = (1 << 53) - 1
+MAX_PLAYERS = 4
 
 
 class RubyLinkError(RuntimeError):
@@ -47,8 +48,8 @@ def _unsigned(value, limit):
 
 def pack_commands(seat, commands):
     """Pack up to three nonpadded commands from a single seat."""
-    if not _unsigned(seat, 1):
-        raise ValueError("RSEFRLG requires seat 0 or 1.")
+    if not _unsigned(seat, MAX_PLAYERS - 1):
+        raise ValueError("Celio seat must be between 0 and 3.")
     commands = tuple(tuple(words) for words in commands)
     if not 1 <= len(commands) <= BLOCKS_PER_PACKET:
         raise ValueError("Send one to three link commands at a time.")
@@ -70,6 +71,7 @@ class RubyCelioLink:
         self.socket = socket
         self.phase = Phase.IDLE
         self.seat = None
+        self.player_count = None
         self._inbox = Queue(maxsize=128)
         self._commands_seen = set()
         self._expected = 0
@@ -98,9 +100,9 @@ class RubyCelioLink:
         args = packet.get("args")
         if command == PLAYER_SETTINGS:
             count = args.get("playerCount") if isinstance(args, dict) else None
-            if type(count) is not int or count != 2:
+            if type(count) is not int or not 2 <= count <= MAX_PLAYERS:
                 return False
-            if not _unsigned(args.get("playerIndex"), 1):
+            if not _unsigned(args.get("playerIndex"), count - 1):
                 return False
         return self._queue("command", (identity, command, args))
 
@@ -141,7 +143,7 @@ class RubyCelioLink:
         self._call("deviceStatus", {"uuid": str(uuid4()), "linkStatus": status})
 
     def start(self):
-        """Call only after both players have joined the two-player room."""
+        """Call only after all players have joined the room."""
         self._require(Phase.IDLE)
         self.phase = Phase.SETTINGS
         self._status(AWAIT_SETTINGS)
@@ -189,8 +191,9 @@ class RubyCelioLink:
             return []
         if command == PLAYER_SETTINGS and self.phase is Phase.SETTINGS:
             self.seat = args["playerIndex"]
+            self.player_count = args["playerCount"]
             self.phase = Phase.GAME_READY
-            event = ("seat", self.seat)
+            event = ("seat", (self.seat, self.player_count))
         elif command == START_HANDSHAKE and self.phase is Phase.HANDSHAKE:
             self.phase = Phase.CONNECTABLE if self.seat == 0 else Phase.WAIT_CONNECT
             event = ("start_handshake", self.seat)
@@ -211,8 +214,8 @@ class RubyCelioLink:
             for seat, *words in SEAT_BLOCK.iter_unpack(data):
                 # Celio clients can zero-fill unused blocks. Ruby's existing
                 # cable shim only queues commands with at least one nonzero word.
-                if seat == 1 - self.seat and any(words):
-                    events.append(("command", tuple(words)))
+                if seat < self.player_count and seat != self.seat and any(words):
+                    events.append(("command", (seat, tuple(words))))
         return events
 
     def poll(self, timeout=0):

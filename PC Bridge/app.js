@@ -2,7 +2,7 @@
 
 const get = id => document.getElementById(id);
 const key = location.hash.slice(1);
-const controls = ["port", "refresh", "serial", "create", "code", "join", "copy", "leave", "stop-link", "quit"];
+const controls = ["port", "refresh", "serial", "players", "create", "code", "join", "copy", "leave", "stop-link", "quit"];
 let state = null;
 let pending = false;
 let stopped = false;
@@ -43,6 +43,7 @@ function render() {
   setText("serial-status", state.serial_status);
 
   const canEnter = !pending && !state.room_code && !state.room_pending && !state.link_active;
+  get("players").disabled = !canEnter;
   get("create").disabled = !canEnter;
   get("code").disabled = !canEnter;
   get("join").disabled = !canEnter;
@@ -126,7 +127,7 @@ get("port").addEventListener("change", render);
 get("refresh").addEventListener("click", () => act("refresh_ports"));
 get("serial").addEventListener("click", () => state.serial_connected
   ? act("close_port") : act("open_port", {port: get("port").value}));
-get("create").addEventListener("click", () => act("create_room"));
+get("create").addEventListener("click", () => act("create_room", {players: Number(get("players").value)}));
 get("join-form").addEventListener("submit", event => {
   event.preventDefault();
   act("join_room", {code: get("code").value.trim()});

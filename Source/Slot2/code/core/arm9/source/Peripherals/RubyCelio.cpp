@@ -13,14 +13,15 @@ namespace {
 struct GameLink {
     RubyPacket input, output;
     bool sentIdle;
-    bool localClose, peerClose, leaving;
+    bool leaving;
+    u8 closeMask;
     bool readyRequested, connectRequested;
     bool waitingForRadio, reconnecting;
     u32 radioId;
     u8 gameState;
 };
 
-[[gnu::section(".ewram.bss")]] GameLink link;
+[[gnu::section(".celio.state")]] GameLink link;
 
 void requestRadio(u32 id)
 {
@@ -74,8 +75,7 @@ void newEpoch(u32 epoch)
     link.output.magic = RubyFromDs;
     link.output.epoch = epoch;
     link.sentIdle = false;
-    link.localClose = false;
-    link.peerClose = false;
+    link.closeMask = 0;
     link.leaving = false;
     link.connectRequested = false;
     link.gameState = 0;
@@ -104,7 +104,8 @@ void rubyCelioDisableSerial()
 {
     if (link.output.epoch && (link.output.flags & RubyConnected))
     {
-        const bool reopen = link.localClose && link.peerClose && !link.leaving;
+        const unsigned active = (1u << rubyPlayerCount(link.input.flags)) - 1;
+        const bool reopen = (link.closeMask & active) == active && !link.leaving;
         if (reopen)
         {
             link.output.flags = RubyReopen;
@@ -177,8 +178,9 @@ u32 rubyCelioLinkStep(u32* regs, u32 linkAddress, bool receiveByWord, bool& hand
     auto* game = reinterpret_cast<volatile u8*>(linkAddress);
     const RubyPacket previous = link.output;
     const bool started = (pcFlags & (RubySeatAssigned | RubyStart)) == (RubySeatAssigned | RubyStart);
-    const bool child = (pcFlags & RubyChild) != 0;
-    const unsigned seat = child ? 1 : 0;
+    const unsigned seat = rubyPlayerSeat(pcFlags);
+    const unsigned players = rubyPlayerCount(pcFlags);
+    const bool child = seat != 0;
 
     if (!link.output.epoch || (pcFlags & RubyStopped) || request == 2)
     {
@@ -234,7 +236,8 @@ u32 rubyCelioLinkStep(u32* regs, u32 linkAddress, bool receiveByWord, bool& hand
             if (!idle || !link.sentIdle)
                 queueCommand(own);
             link.sentIdle = idle;
-            link.localClose |= own[0] == 0x5FFF;
+            if (own[0] == 0x5FFF)
+                link.closeMask |= 1u << seat;
             link.leaving |= own[0] == 0xCAFE && own[1] == 0x17;
         }
         receivedPeer = link.input.sequence > link.output.acknowledgment;
@@ -244,20 +247,26 @@ u32 rubyCelioLinkStep(u32* regs, u32 linkAddress, bool receiveByWord, bool& hand
         // Ruby stores each word across players. Emerald stores each player's packet contiguously.
         const unsigned playerStride = receiveByWord ? 1 : 8;
         const unsigned wordStride = receiveByWord ? 4 : 1;
-        for (unsigned i = 0; i < 8; ++i)
+        unsigned peerOffset = 0;
+        for (unsigned player = 0; player < RubyMaxPlayers; ++player)
         {
-            auto* word = receive + i * wordStride;
-            word[seat * playerStride] = own[i];
-            word[(1 - seat) * playerStride] = receivedPeer ? peer[i] : 0;
-            word[2 * playerStride] = 0;
-            word[3 * playerStride] = 0;
+            const u16* words = nullptr;
+            if (player == seat)
+                words = own;
+            else if (receivedPeer && player < players)
+            {
+                words = peer + peerOffset;
+                peerOffset += 8;
+                if (words[0] == 0x5FFF)
+                    link.closeMask |= 1u << player;
+                link.leaving |= words[0] == 0xCAFE && words[1] == 0x17;
+            }
+            auto* row = receive + player * playerStride;
+            for (unsigned i = 0; i < 8; ++i)
+                row[i * wordStride] = words ? words[i] : 0;
         }
         if (receivedPeer)
-        {
-            link.peerClose |= peer[0] == 0x5FFF;
-            link.leaving |= peer[0] == 0xCAFE && peer[1] == 0x17;
             ++link.output.acknowledgment;
-        }
     }
 
     const bool present = link.gameState >= 2 && started;
@@ -266,7 +275,7 @@ u32 rubyCelioLinkStep(u32* regs, u32 linkAddress, bool receiveByWord, bool& hand
     game[0] = isMaster;
     game[1] = link.gameState;
     game[2] = localId;
-    game[3] = present ? 2 : 0;
+    game[3] = present ? players : 0;
     // Ruby skips its field callbacks when its entire receive batch is empty.
     const bool receivedNothing = link.gameState == 4 && !hasLocalCommand && !receivedPeer;
     game[12] = receivedNothing;
@@ -276,7 +285,7 @@ u32 rubyCelioLinkStep(u32* regs, u32 linkAddress, bool receiveByWord, bool& hand
 
     if (memcmp(&previous, &link.output, sizeof(previous)) != 0)
         publish();
-    return localId | (present ? 8u : 0u) | (isMaster ? 0x20u : 0u)
+    return localId | (present ? players << 2 : 0u) | (isMaster ? 0x20u : 0u)
         | (link.gameState == 4 ? 0x40u : 0u) | (receivedNothing ? 0x100u : 0u);
 }
 
@@ -284,5 +293,5 @@ int rubyCelioSeat()
 {
     if (!link.output.epoch || link.gameState < 2 || !(link.input.flags & RubyStart))
         return -1;
-    return (link.input.flags & RubyChild) ? 1 : 0;
+    return rubyPlayerSeat(link.input.flags);
 }

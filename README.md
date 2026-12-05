@@ -20,7 +20,9 @@ In Windows, right-click the ZIP, select **Extract All**, and open the extracted 
 
 1. For direct launch, copy `GBARunner 3 Celio 1.2.0.nds` to a visible folder on the card, such as your flashcart's homebrew folder or TWiLight Menu++'s `roms/nds` folder. To launch a game from its `.gba` entry in TWiLight Menu++, use the emulator path below.
 2. If you are playing from ROM files, put them in a folder such as `roms/gba`.
-3. The runner keeps each ROM's save in a `saves` folder beside the ROM. For example, `roms/gba/Pokemon Emerald.gba` uses `roms/gba/saves/Pokemon Emerald.sav`. The runner creates the save folder and a new save when needed. To continue an existing game, copy its `.sav` there with the same base name as the ROM.
+3. SD saves go in a `saves` folder beside the ROM. For example, `roms/gba/Pokemon Emerald.gba` uses `roms/gba/saves/Pokemon Emerald.sav`. The runner creates the save folder and a new save when needed. To continue an existing game, copy its `.sav` there with the same base name as the ROM.
+
+   In DS mode, a ROM can use an inserted cartridge's save if their game codes match. To use the `.sav` on the SD card, power off the console and remove the cartridge before launching the ROM.
 4. For English Emerald rev 0, also copy the included `_gba/configs/BPEE00.json` to that same path on the card. If you already have a custom file there, keep your settings and set `runSettings.enableJit` to `false`.
 
 ```text
@@ -39,13 +41,13 @@ SD card
 
 ### DS and DS Lite with a Slot 2 cartridge
 
-Insert the GBA cartridge with the console powered off, then open the `.nds` from your flashcart menu. The runner boots the cartridge and uses its save. The same runner was verified on **R4, DSpico, and DSTWO**. If the flashcart menu has trouble launching it on DS Lite, open the same `.nds` through **TWiLight Menu++** with the cartridge inserted.
+Insert the GBA cartridge with the console powered off, then open the `.nds` from your flashcart menu. The runner boots the cartridge and uses its save. If the flashcart menu has trouble launching it on DS Lite, open the same `.nds` through **TWiLight Menu++** with the cartridge inserted.
 
 Hold **SELECT** while the runner starts to open the game picker with a cartridge inserted. The cartridge appears as the first entry.
 
 ### DSi, 2DS, and 3DS with TWiLight Menu++
 
-These systems load games from the SD card. Leave the runner in DSi mode for access to the console's SD card. The 3DS TWiLight Menu++ setup was verified on hardware.
+These systems load games from the SD card. Leave the runner in DSi mode for access to the console's SD card.
 
 - **Launch the game from TWiLight Menu++.** Install the release's `.nds` as `/_nds/TWiLightMenu/emulators/GBARunner3.nds` on the SD card. Select the game's `.gba` in TWiLight Menu++ and launch it with GBARunner3. TWiLight passes the selected ROM to the runner, so the game opens directly. [TWiLight Menu++ GBARunner3 setup](https://github.com/DS-Homebrew/TWiLightMenu/releases/tag/v27.5.0)
 - **Open the runner itself.** Launch the `.nds` from a visible folder in TWiLight Menu++, then choose a game in the runner's built-in picker.
@@ -56,7 +58,7 @@ The picker appears on direct launch without a cartridge. Use the **D-Pad** to mo
 
 ## 2. Flash the ESP32-S3
 
-The **1.2.0 ESP32-S3 firmware** improves the initial Wi-Fi handshake so a single press of **L + R + SELECT** starts the connection. The relay also keeps its session state during a Wi-Fi check, so valid replies from the PC Bridge can still get through. Reflash the board with 1.2.0 if it runs an older release.
+Use the **1.2.0 ESP32-S3 firmware** with this runner. The updated relay keeps its session state during a Wi-Fi check so replies from the PC Bridge can get through. Reflash the board if it runs an older release.
 
 1. Close any Celio bridge or serial monitor that is open. Plug the ESP32-S3 into your PC with a USB data cable. Use the port labeled **UART** if your board has one.
 2. Open Spacehuhn ESP Web Tool in desktop Chrome or Edge. Click **Connect** and select the board's USB serial port. [Spacehuhn ESP Web Tool](https://esptool.spacehuhn.com/)
@@ -67,7 +69,7 @@ If the board does not appear or connect, see the [ESP32-S3 README](ESP32-S3/READ
 
 ## 3. Start the Windows bridge
 
-The 1.2.0 PC Bridge uses Windows' certificate trust to verify its connection to Celio. The updated launcher reinstalls dependencies when they change and rebuilds its local Python environment if the bundled copy cannot run on your PC.
+The 1.2.0 PC Bridge uses the Windows certificate store to verify its connection to Celio. The launcher creates a local Python environment on first run, recreates it if its Python can no longer start, and reinstalls dependencies when the requirements change.
 
 1. Install Python 3.10 or newer. If the installer offers **Add Python to PATH**, enable it. [Python for Windows](https://www.python.org/downloads/windows/)
 2. Open the extracted **PC Bridge** folder and double-click **Open Celio Bridge.cmd**. Let the first-run setup finish downloading the Python libraries. Use the same launcher each time you play.
@@ -76,12 +78,12 @@ The 1.2.0 PC Bridge uses Windows' certificate trust to verify its connection to 
 
 ## 4. Connect and play
 
-1. With the game running, press **L + R + SELECT** once to turn Wi-Fi on. The shortcut is more responsive in 1.2.0. Once the power LED starts blinking, wait for **DS Wi-Fi round trip passed** in the browser. The console stays connected to the board while you play. Pressing **L + R + SELECT** again turns Wi-Fi off and ends any link in progress. Keep the Windows PC on its normal internet connection.
+1. With the game running, press **L + R + SELECT** once to turn Wi-Fi on. The shortcut is more responsive in 1.2.0. On DS Lite, the power LED blinks while Wi-Fi is on. Press the same buttons again to turn Wi-Fi off and end any active link.
 2. The host selects the room size and clicks **Create room**. Everyone else joins with the four-digit code. Use **2 players** for a one-on-one battle or trade, **4 players** for Multi Battle, and **2, 3, or 4 players** for Record Mixing.
 3. Wait for **DS Wi-Fi round trip passed** and **all players present** in the browser. At the upstairs Cable Club, have everyone choose the same activity. The in-game host confirms once the expected player count appears.
 4. When finished, exit the in-game link, then click **Leave room** in the browser. Use **Quit bridge** to close the bridge. If the relay stops mid-session, start again in a fresh room.
 
-For Emerald **Record Mixing**, use a fresh room and choose **RECORD CORNER** at the same Cable Club counter. This option appears after the save has visited Mauville City. Accept the save prompt, confirm the player count, and have everyone take a separate seat inside. Wait for **Record mixing completed** on each game before leaving.
+For Emerald **Record Mixing**, use a fresh room and choose **RECORD CORNER** at the same Cable Club counter. The option opens after you reach the Mauville City Pokémon Center. Accept the save prompt, confirm the player count, and have everyone take a separate seat inside. Wait for **Record mixing completed** on each game before leaving.
 
 ## If you get stuck
 
@@ -91,23 +93,19 @@ For Emerald **Record Mixing**, use a fresh room and choose **RECORD CORNER** at 
 | **COULD NOT READ THE SD CARD** | Check the card and its flashcart or TWiLight Menu++ setup. If the flashcart menu fails to launch the runner on DS Lite, try opening the `.nds` through TWiLight Menu++. |
 | The ROM list appears with a cartridge inserted | Power off, reseat the cartridge, then open the runner without holding SELECT. |
 | No COM port appears or the port won't open | Try a USB data cable, click **Refresh**, and close any Arduino Serial Monitor or other window using that port. |
-| The Wi-Fi check does not pass | Confirm the board has the 1.2.0 relay and the correct COM port is open. If the power LED is blinking, Wi-Fi is already on. If it is steady, press **L + R + SELECT** once and wait for the result. |
-| **Room request failed** or a certificate error appears | Open the 1.2.0 bridge with **Open Celio Bridge.cmd** and let setup finish. Check the Windows connection to Celio even if the DS Wi-Fi check passed. If the room still fails, include the full **Activity** message when reporting it. |
+| The Wi-Fi check does not pass | **DS Wi-Fi round trip passed** confirms the local connection between the DS and the PC Bridge. Check that the board is running the 1.2.0 relay firmware and that the bridge has opened the correct COM port. |
+| **Room request failed** or a certificate error appears | Creating or joining a room checks the Windows PC's connection to Celio. Open the 1.2.0 bridge with **Open Celio Bridge.cmd** and let setup finish. If the room still fails, include the full **Activity** message when reporting it. |
 | The room is waiting for players | Check that everyone joined the same four-digit room and that the host selected the intended room size. |
 
 ## How the Celio link works
 
-The ARM9 runs the GBA game. At launch, it identifies the title and checks that the link code matches a known signature. It uses the ROM revision where the hook requires it. On a match, GBARunner3 patches its in-memory view of the game to intercept selected wired-link routines. The hook definitions are part of the runner. The changes live in DS memory for that session and are applied again the next time a matching game starts.
+The ARM9 runs the GBA game. At launch, the runner checks the game's link code against a known signature and uses the ROM revision where the hook requires it. On a match, it patches the wired Cable Club routines in memory for that session.
 
-The ARM7 handles audio and the Wi-Fi connection to the ESP32-S3. This works the same for cartridges and ROM files.
-
-When you use the Cable Club, the hooks exchange multiplayer commands over DS Wi-Fi with the ESP32-S3. The ESP32-S3 passes them over USB to the PC bridge, which connects to Celio. This approach implements the link at the game-routine level. Ashton is working on a separate approach aimed at emulating the GBA link hardware directly.
-
-The runner checks the game's link code before enabling Celio. See the compatibility table below for the supported retail revisions.
+The ARM7 sends the multiplayer commands over DS Wi-Fi to the ESP32-S3, which relays them over USB to the Windows PC Bridge. The bridge connects to Celio. The same path works for cartridges and ROM files.
 
 ## Compatibility and test status
 
-For **1.2.0**, the single runner was verified with a Slot 2 cartridge on **R4, DSpico, and DSTWO** and with **TWiLight Menu++ on 3DS**. The same `.nds` should work across DS flashcarts that can launch homebrew and provide an ARM7-compatible DLDI driver. On DS Lite, TWiLight Menu++ can also launch the runner with a cartridge inserted. The DSi and 2DS use the SD ROM launch options above.
+For **1.2.0**, we tested Slot 2 on a DS Lite with **R4, DSpico, and DSTWO**. We also tested **TWiLight Menu++ on 3DS**. Other flashcarts may work if they can launch homebrew and provide an ARM7-compatible DLDI driver.
 
 Hardware tests of the build included in 1.1.0 passed for **2-player battles**, **4-player Multi Battle**, and **2-, 3-, and 4-player Record Mixing**. In the 3- and 4-player Record Mixing tests, everyone finished saving and a partner's Secret Base was visible after reloading.
 

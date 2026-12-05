@@ -130,10 +130,6 @@ Local tests confirmed that Celio hooks install on both 1.0.0 runners for retail 
 
 The earlier browser bridge passed local tests with a simulated COM port and Celio reference server. These covered a Wi-Fi check, room controls, automatic seat requests, and the linked command exchange for both Slot 1 and Slot 2.
 
-## Building from source
-
-See the [local build instructions](BUILD.md) for the runner, ESP32-S3 firmware, and Windows PC Bridge.
-
 ## AI assistance
 
 The Celio integration used AI assistance during development and documentation. The hardware results reported in this guide come from hands-on testing.

@@ -1,8 +1,10 @@
 # GBARunner 3 Celio
 
+**[Download GBARunner 3 Celio 1.2.0 (ZIP)](https://github.com/ColtinDS/GBARunner-3-Celio/releases/download/v1.2.0/GBARunner.3.Celio.1.2.0.zip)**
+
 Play Pokémon solo or use Celio for **2–4 player** link sessions on a Nintendo DS, DS Lite, DSi, 2DS, or 3DS. Celio supports all original English retail revisions of Pokémon Ruby, Sapphire, Emerald, FireRed, and LeafGreen.
 
-Version **1.2.0** ships one `.nds` for Slot 2 cartridges and SD card ROMs, a Wi-Fi on/off toggle, an updated Windows PC Bridge, and an updated ESP32-S3 relay. For Celio, use the runner, bridge, and firmware from this release together. [Build instructions](BUILD.md)
+Version **1.2.0** ships one `.nds` for Slot 2 cartridges and SD card ROMs, a Wi-Fi on/off toggle, an updated Windows PC Bridge, and an updated ESP32-S3 relay. For Celio, use the runner, bridge, and firmware from this release together.
 
 ## Before you start
 
@@ -127,6 +129,10 @@ LeafGreen rev 1 was explicitly confirmed on hardware. FireRed rev 0 was explicit
 Local tests confirmed that Celio hooks install on both 1.0.0 runners for retail English FireRed rev 0 and rev 1, and LeafGreen rev 0 and rev 1.
 
 The earlier browser bridge passed local tests with a simulated COM port and Celio reference server. These covered a Wi-Fi check, room controls, automatic seat requests, and the linked command exchange for both Slot 1 and Slot 2.
+
+## Building from source
+
+See the [local build instructions](BUILD.md) for the runner, ESP32-S3 firmware, and Windows PC Bridge.
 
 ## AI assistance
 

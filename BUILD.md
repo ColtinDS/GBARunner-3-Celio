@@ -10,18 +10,26 @@ From this folder in devkitPro MSYS2 Bash, run the script and pass an absolute bu
 
 The script defaults to C:\devkitPro. Set DEVKITPRO and DEVKITARM to the MSYS2 paths for a different installation. It links against the bundled project-local libraries, so the installed SDK keeps its existing libraries.
 
-## ESP32-S3 firmware
+## ESP32 firmware
 
-To install the included firmware image, follow the [ESP32-S3 setup guide](ESP32-S3/README.md).
+To install the included firmware images, follow the [ESP32 setup guide](ESP32/README.md).
 
-### Rebuild the ESP32-S3 sketch
+### Rebuild the ESP32 sketch
 
+The sketch is in ESP32/source/RubyCelioRelay and builds for every ESP32 chip with Wi-Fi. Use Arduino CLI with Espressif ESP32 core 3.3.12, run from the repository root, and pick the board line for your chip:
 
-The sketch is in ESP32-S3/source/RubyCelioRelay. To compile with Arduino CLI and Espressif ESP32 core 3.3.12, run this from the handoff root.
+    arduino-cli compile --fqbn <board> --output-dir .\esp32-build .\ESP32\source\RubyCelioRelay
 
-    arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashMode=dio,FlashSize=4M,CDCOnBoot=default --output-dir .\esp32-build .\ESP32-S3\source\RubyCelioRelay
+| Firmware file | `<board>` |
+| --- | --- |
+| ESP32 UART | `esp32:esp32:esp32:FlashMode=dio,FlashSize=4M` |
+| ESP32-S2 UART / USB | `esp32:esp32:esp32s2:FlashMode=dio,FlashSize=4M,CDCOnBoot=default` / `...,CDCOnBoot=cdc` |
+| ESP32-S3 UART / USB | `esp32:esp32:esp32s3:FlashMode=dio,FlashSize=4M,CDCOnBoot=default` / `...,USBMode=hwcdc,CDCOnBoot=cdc` |
+| ESP32-C3 UART / USB | `esp32:esp32:esp32c3:FlashMode=dio,FlashSize=4M,CDCOnBoot=default` / `...,CDCOnBoot=cdc` |
+| ESP32-C5 UART / USB | `esp32:esp32:esp32c5:FlashMode=dio,FlashSize=4M,CDCOnBoot=default` / `...,CDCOnBoot=cdc` |
+| ESP32-C6 UART / USB | `esp32:esp32:esp32c6:FlashMode=dio,FlashSize=4M,CDCOnBoot=default` / `...,CDCOnBoot=cdc` |
 
-The verified settings were ESP32-S3 Dev Module, 4 MB flash, DIO, 80 MHz and USB CDC On Boot disabled. The merged flash image is named RubyCelioRelay.ino.merged.bin in the build output.
+UART builds talk on the chip's serial pins, which a USB-to-serial chip carries to the PC. USB builds talk on the chip's own USB port. The merged flash image is RubyCelioRelay.ino.merged.bin in the build output; rename it to match the table and flash it at 0x0.
 
 ## Windows browser bridge
 

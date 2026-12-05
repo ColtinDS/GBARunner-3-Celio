@@ -7,6 +7,13 @@
 - The game picker remembers the last ROM folder. SD saves go in the `saves` folder beside the ROM. In DS mode, a ROM can use an inserted cartridge's save if their game codes match. Booting a cartridge directly uses its own save.
 - Fixed startup handling for ROM paths passed by a launcher and added on-screen errors for missing ROMs, missing BIOS files, and unreadable SD cards.
 
+## Every ESP32 with Wi-Fi
+
+- The relay firmware now ships for **ESP32, ESP32-S2, ESP32-S3, ESP32-C3, ESP32-C5 and ESP32-C6**. Each chip except the original ESP32 has a **UART** build for boards with a USB-to-serial chip or a UART port, and a **USB** build for the chip's own USB port (boards such as the ESP32-C3 SuperMini and S2 Mini).
+- On the dual-band ESP32-C5, the relay keeps its access point on 2.4 GHz, the only band the DS uses.
+- The PC Bridge raises DTR on the ESP32's own USB port so the S2's USB serial can send. Boards on a USB-to-serial chip are opened exactly as before.
+- The `ESP32-S3` folder is now `ESP32`, and the release folder is **ESP32 Firmware**.
+
 ## Every language and revision
 
 - Celio linking now works with **every language and revision** of Ruby, Sapphire, Emerald, FireRed, and LeafGreen: English, Japanese, French, German, Italian, and Spanish. Before, only the English games linked.

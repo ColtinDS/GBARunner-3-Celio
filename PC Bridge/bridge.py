@@ -161,6 +161,17 @@ class PacketRelay:
         self.notify("log", f"SIO  SIOCNT={control} SIOMULTI_SEND={send}")
 
 
+ESPRESSIF_USB_VID = 0x303A
+
+
+def uses_native_usb(port_name):
+    # The ESP32's own USB port (S2, S3, C3, C5, C6 "USB" firmware). TinyUSB on the
+    # S2 only sends once DTR is raised. DTR alone never resets these chips, and
+    # boards on a USB-to-UART chip keep DTR and RTS low as before.
+    return any(port.device == port_name and port.vid == ESPRESSIF_USB_VID
+               for port in list_ports.comports())
+
+
 def serial_worker(port_name, stop, notify, ruby_transport=lambda: None):
     try:
         with serial.Serial(baudrate=115200, timeout=0.15, write_timeout=0.5) as connection:
@@ -168,6 +179,8 @@ def serial_worker(port_name, stop, notify, ruby_transport=lambda: None):
             connection.dtr = False
             connection.rts = False
             connection.open()
+            if uses_native_usb(port_name):
+                connection.dtr = True
             notify("radio", f"{port_name} open. Press L+R+SELECT in GBARunner 3 to switch Wi-Fi on.")
             notify("serial_opened", None)
             relay = PacketRelay(connection.write, notify, ruby_transport)

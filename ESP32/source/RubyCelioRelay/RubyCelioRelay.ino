@@ -93,6 +93,10 @@ void setup() {
     Serial.begin(115200);
     delay(1500);
     WiFi.mode(WIFI_AP);
+#if CONFIG_SOC_WIFI_SUPPORT_5G
+    // Dual-band chips (ESP32-C5): the DS only has 2.4 GHz 802.11b.
+    WiFi.setBandMode(WIFI_BAND_MODE_2G_ONLY);
+#endif
     // Open network on channel 1: the runner only scans channel 1.
     if (!WiFi.softAP("DSLINK-LAB", nullptr, 1)) {
         Serial.println("Access point failed");
@@ -100,7 +104,7 @@ void setup() {
     }
     Serial.printf("11b mode result: %d\n", static_cast<int>(esp_wifi_set_protocol(WIFI_IF_AP, WIFI_PROTOCOL_11B)));
     listening = udp.begin(AP_PORT);
-    Serial.println(listening ? "Ruby Celio USB relay ready" : "Ruby relay UDP bind failed");
+    Serial.println(listening ? "Ruby Celio USB relay ready (" CONFIG_IDF_TARGET ")" : "Ruby relay UDP bind failed");
 }
 
 void loop() {

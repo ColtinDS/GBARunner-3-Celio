@@ -1,9 +1,9 @@
 # PC Bridge quick start
 
-The bridge connects your ESP32-S3 to a Celio room from your Windows browser.
+The bridge connects your ESP32 relay to a Celio room from your Windows browser.
 
 1. Keep the files in **PC Bridge** together. Install Python 3.10 or newer for Windows. See the [Windows setup guide](../README.md#3-start-the-windows-bridge).
-2. Plug the ESP32-S3 into your PC with a USB data cable. Flash `CELIO RELAY NDS 1.2.1.bin` from the ZIP's **ESP32-S3 Firmware** folder using the [ESP32-S3 flashing guide](../ESP32-S3/README.md).
+2. Plug the ESP32 into your PC with a USB data cable. Flash the file for your chip and USB port from the ZIP's **ESP32 Firmware** folder using the [ESP32 flashing guide](../ESP32/README.md).
 3. Double-click **Open Celio Bridge.cmd**. The first launch uses the internet to install its Python libraries. Open the same file each time you play. Keep the command window open while using the browser.
 4. In the browser, choose your board's **Serial port** and click **Open port**. If it is missing, click **Refresh**. If the port is busy, close any Arduino Serial Monitor or other app using it.
 5. With the game running on the DS, press **L + R + SELECT** to switch Wi-Fi on (the power LED starts blinking) and look for **DS Wi-Fi round trip passed** in the browser. Press it again to switch Wi-Fi off.

@@ -4,12 +4,12 @@
 
 Play Pokémon solo or use Celio for **2–4 player** link sessions on a Nintendo DS, DS Lite, DSi, 2DS, or 3DS. GBARunner 3 Celio supports all original English retail revisions of Pokémon Ruby, Sapphire, Emerald, FireRed, and LeafGreen.
 
-Version **1.2.1** ships one `.nds` for Slot 2 cartridges and SD card ROMs, a Wi-Fi on/off toggle, an updated Windows PC Bridge, and an updated ESP32-S3 relay. For Celio, use the runner, bridge, and firmware from this release together.
+Version **1.2.1** ships one `.nds` for Slot 2 cartridges and SD card ROMs, a Wi-Fi on/off toggle, an updated Windows PC Bridge, and an updated ESP32 relay. For Celio, use the runner, bridge, and firmware from this release together.
 
 ## Before you start
 
 - You need a console that can launch homebrew from a compatible DS flashcart or TWiLight Menu++. A DS or DS Lite can also boot a physical GBA cartridge in Slot 2.
-- For Celio, you need an internet-connected Windows PC, an ESP32-S3 running the included relay firmware, and a USB cable that carries data.
+- For Celio, you need an internet-connected Windows PC, an ESP32 board with Wi-Fi (ESP32, S2, S3, C3, C5 or C6) running the included relay firmware, and a USB cable that carries data.
 - For a link session, each player needs a Celio-capable setup. For Multi Battle, use four players on the same supported Pokémon title, with Celio clients or adapters that support four seats.
 
 In Windows, right-click the ZIP, select **Extract All**, and open the extracted folder. Keep the files inside **PC Bridge** together.
@@ -21,7 +21,7 @@ In Windows, right-click the ZIP, select **Extract All**, and open the extracted 
 | `GBARunner 3 Celio 1.2.1.nds` | The runner, for flashcarts and for opening from a menu | Anywhere on the SD card you can launch homebrew from |
 | `_gba\` | Per-game settings (`configs`) | Root of the SD card, merged with any `_gba` folder already there |
 | `_nds\TWiLightMenu\emulators\GBARunner3.nds` | The same runner under the name TWiLight Menu++ looks for | Root of the SD card, **only if you use TWiLight Menu++** |
-| `ESP32-S3 Firmware\` | `CELIO RELAY NDS 1.2.1.bin` for the ESP32-S3 | Stays on your PC; flash it in step 2 |
+| `ESP32 Firmware\` | Relay firmware for each ESP32 chip | Stays on your PC; flash one file in step 2 |
 | `PC Bridge\` | The Windows bridge | Stays on your PC; run it in step 3 |
 
 ## 1. Set up the SD card
@@ -73,16 +73,26 @@ These systems load games from the SD card. Leave the runner in DSi mode for acce
 
 The picker appears on direct launch without a cartridge. Use the **D-Pad** to move, **A** to open a folder or start a ROM, **B** to go up a folder, and **L/R** to page. The picker shows `.gba` and `.agb` files and remembers the folder of the last game you played.
 
-## 2. Flash the ESP32-S3
+## 2. Flash the ESP32
 
-Use the **1.2.1 ESP32-S3 firmware** with this runner. The updated relay keeps its session state during a Wi-Fi check so replies from the PC Bridge can get through. Reflash the board if it runs an older release.
+Use the **1.2.1 ESP32 firmware** with this runner. The updated relay keeps its session state during a Wi-Fi check so replies from the PC Bridge can get through. Reflash the board if it runs an older release.
 
-1. Close any Celio bridge or serial monitor that is open. Plug the ESP32-S3 into your PC with a USB data cable. Use the port labeled **UART** if your board has one.
+Pick the file in the ZIP's **ESP32 Firmware** folder that matches your board's chip and the USB port you use:
+
+| Your board's chip | USB port you plug in | File to flash |
+| --- | --- | --- |
+| ESP32 (original) | Its only USB port | `CELIO RELAY NDS 1.2.1 ESP32 UART.bin` |
+| ESP32-S2, S3, C3, C5 or C6 | A port labelled **UART** or **COM**, or the only port on a board with a USB-to-serial chip (CP2102, CH340, CH343 and similar) | `CELIO RELAY NDS 1.2.1 <chip> UART.bin` |
+| ESP32-S2, S3, C3, C5 or C6 | A port labelled **USB**, or the only port on a board without a USB-to-serial chip (for example ESP32-C3 SuperMini or S2 Mini) | `CELIO RELAY NDS 1.2.1 <chip> USB.bin` |
+
+Use the same port for flashing and for the bridge. The chip name is printed on the metal shield or in the board's listing; if you are unsure, the Spacehuhn tool shows it after **Connect**. ESP32-H2 and ESP32-P4 have no built-in Wi-Fi and cannot run the relay. Boards from the original ESP32-S3 release keep using `ESP32-S3 UART` on the UART port.
+
+1. Close any Celio bridge or serial monitor that is open. Plug the board into your PC with a USB data cable, using the port from the table above.
 2. Open Spacehuhn ESP Web Tool in desktop Chrome or Edge. Click **Connect** and select the board's USB serial port. [Spacehuhn ESP Web Tool](https://esptool.spacehuhn.com/)
-3. Choose `CELIO RELAY NDS 1.2.1.bin` from the ZIP's **ESP32-S3 Firmware** folder. Set the address to `0x0`. If the page already shows `0x` beside the address box, type `0`. Click **Program** and wait for it to finish.
+3. Choose your file from the ZIP's **ESP32 Firmware** folder. Set the address to `0x0`. If the page already shows `0x` beside the address box, type `0`. Click **Program** and wait for it to finish.
 4. Close the flasher tab so the PC bridge can use the port. If the board has not restarted, press **RESET** once.
 
-If the board does not appear or connect, see the [ESP32-S3 README](ESP32-S3/README.md).
+If the board does not appear or connect, see the [ESP32 README](ESP32/README.md).
 
 ## 3. Start the Windows bridge
 
@@ -91,7 +101,7 @@ The 1.2.1 PC Bridge uses the Windows certificate store to verify its connection 
 1. Install Python 3.10 or newer. If the installer offers **Add Python to PATH**, enable it. [Python for Windows](https://www.python.org/downloads/windows/)
 2. Open the extracted **PC Bridge** folder and double-click **Open Celio Bridge.cmd**. Let the first-run setup finish downloading the Python libraries. Use the same launcher each time you play.
 3. Keep the command window open. The bridge should open in your browser. If it doesn't, paste the local address from the command window into your browser.
-4. Select the ESP32-S3's **Serial port** and click **Open port**. If the port is missing, click **Refresh**. To find the board's port, check which entry appears in **Device Manager → Ports (COM & LPT)** when you plug it in.
+4. Select the ESP32's **Serial port** and click **Open port**. If the port is missing, click **Refresh**. To find the board's port, check which entry appears in **Device Manager → Ports (COM & LPT)** when you plug it in.
 
 ## 4. Connect and play
 
@@ -120,7 +130,7 @@ For Emerald **Record Mixing**, use a fresh room and choose **RECORD CORNER** at 
 
 The ARM9 runs the GBA game. At launch, the runner checks the game's link code against a known signature and uses the ROM revision where the hook requires it. On a match, it patches the wired Cable Club routines in memory for that session.
 
-The ARM7 sends the multiplayer commands over DS Wi-Fi to the ESP32-S3, which relays them over USB to the Windows PC Bridge. The bridge connects to Celio. The same path works for cartridges and ROM files.
+The ARM7 sends the multiplayer commands over DS Wi-Fi to the ESP32, which relays them over USB to the Windows PC Bridge. The bridge connects to Celio. The same path works for cartridges and ROM files.
 
 ## Compatibility and test status
 

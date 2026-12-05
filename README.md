@@ -22,7 +22,10 @@ In Windows, right-click the 1.1.0 ZIP, select **Extract All**, and open the extr
 
 Choose the guide for how you want to load your game. The filename includes **Slot 1** or **Slot 2** so you can identify the runner when you copy it to the card.
 
-The DS Lite is hardware-tested. DSi, 2DS, and 3DS are untested with 1.1.0. To try one, use a compatible Slot 1 flashcart and launch `GBARunner 3 Celio 1.1.0 Slot 1.nds` with `rom.gba` beside it on the flashcart's microSD card. The Slot 2 runner requires a DS Lite with a GBA cartridge.
+**Console compatibility:** Both runners were hardware-tested on a DS Lite. The Slot 2 runner requires a DS Lite with a GBA cartridge.
+
+- **DSi, 2DS, and 3DS with a flashcart:** To try this release, launch `GBARunner 3 Celio 1.1.0 Slot 1.nds` from a compatible DS flashcart. Keep `rom.gba` and your existing `rom.sav`, if you have one, on the flashcart's microSD. This setup still needs hardware testing on those consoles.
+- **DSi, 2DS, and 3DS with TWiLight Menu++:** The goal is to launch the Slot 1 `.nds` and load the game and save from the console's own SD card without a flashcart. Game boot, save handling, and Celio multiplayer still need hardware verification. This release starts the Celio Wi-Fi diagnostic and Cable Club connection only in DS mode. [TWiLight Menu++ installation guide](https://wiki.ds-homebrew.com/twilightmenu/installing)
 
 | Choose | If you want to play from |
 | --- | --- |

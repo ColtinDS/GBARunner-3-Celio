@@ -13,6 +13,15 @@ from pathlib import Path
 from secrets import token_urlsafe
 from uuid import uuid4
 
+# Check HTTPS certificates against the Windows certificate store, which Windows
+# keeps up to date, instead of Python's bundled list. An old bundled list does not
+# know Let's Encrypt's newer roots and reports the Celio server as expired.
+try:
+    import truststore
+    truststore.inject_into_ssl()
+except ImportError:
+    pass
+
 import serial
 import socketio
 from serial.tools import list_ports
@@ -23,6 +32,9 @@ from celio_relay import RubyRelaySession, requests_seat
 
 CELIO_SERVER = "https://celio-server.up.railway.app:443"
 ROOM_CODE = re.compile(r"[0-9]{4}")
+# There is no Start button: the link starts by itself when each game enters the
+# Cable Club (Celio assigns seats in the order the games get there).
+READY_TEXT = "all players present · talk to the Cable Club attendant to start"
 SIO_TRACE = re.compile(r"SIO ([0-9A-F]{4}) ([0-9A-F]{4})")
 
 
@@ -156,7 +168,7 @@ def serial_worker(port_name, stop, notify, ruby_transport=lambda: None):
             connection.dtr = False
             connection.rts = False
             connection.open()
-            notify("radio", f"{port_name} open. Please press L+R+SEL in GBARunner 3.")
+            notify("radio", f"{port_name} open. Press L+R+SELECT in GBARunner 3 to switch Wi-Fi on.")
             notify("serial_opened", None)
             relay = PacketRelay(connection.write, notify, ruby_transport)
             pending = bytearray()
@@ -330,7 +342,7 @@ class Bridge:
             self.pending_partner = None
             self.ruby_session = None
             self.ruby_used_room = False
-            suffix = "all players present" if self.room_full else "waiting for players"
+            suffix = READY_TEXT if self.room_full else "waiting for players"
             self.room_state = f"Room {self.room_id} · {suffix}"
             self.log(f"Celio  Joined room {self.room_id} ({suffix})")
         elif event in ("left", "closed", "disconnected"):
@@ -355,7 +367,7 @@ class Bridge:
                 self.room_full = full
                 if not full and self.ruby_running:
                     self.ruby_session.stop.set()
-                suffix = "all players present" if full else "waiting for players"
+                suffix = READY_TEXT if full else "waiting for players"
                 self.room_state = f"Room {self.room_id} · {suffix}"
                 self.log(f"Celio  {self.room_state}")
 

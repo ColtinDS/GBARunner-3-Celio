@@ -1,15 +1,14 @@
-# Rebuild GBARunner 3 Celio 1.1.0
+# Rebuild GBARunner 3 Celio 1.2.0
 
-The two runner source trees are in Source. Each contains the ARM7, ARM9, bootstrap, and bundled libtwl components. They share the bundled libnds 1.8.3 prefix. The verified builds use devkitARM GCC 16.1.0 and ndstool 2.3.1.
+The single runner source is in `Source/Runner`. It includes the ARM7, ARM9, bootstrap, and bundled libtwl components. The build uses the project-local libnds 1.8.3 in `Source/libnds-1.8.3`.
 
-## Nintendo DS runners
+## Nintendo DS runner
 
-From this folder in devkitPro MSYS2 Bash, select the script for the runner you want. Pass an absolute build output path without spaces. Each script creates its own fresh subdirectory, saves `GBARunner 3 Celio 1.1.0 Slot 1.nds` or `GBARunner 3 Celio 1.1.0 Slot 2.nds` there, and prints its SHA-256 hash.
+From this folder in devkitPro MSYS2 Bash, run the script and pass an absolute build output path without spaces. It creates a fresh subdirectory, saves `GBARunner 3 Celio 1.2.0.nds` there, and prints its SHA-256 hash.
 
-    bash Source/rebuild-slot1.sh /c/nds-build
-    bash Source/rebuild-slot2.sh /c/nds-build
+    bash Source/rebuild.sh /c/nds-build
 
-The scripts default to C:\devkitPro. Set DEVKITPRO and DEVKITARM to the MSYS2 paths for a different installation. The scripts link against the bundled project-local libraries, so the installed SDK keeps its existing libraries.
+The script defaults to C:\devkitPro. Set DEVKITPRO and DEVKITARM to the MSYS2 paths for a different installation. It links against the bundled project-local libraries, so the installed SDK keeps its existing libraries.
 
 ## ESP32-S3 firmware
 

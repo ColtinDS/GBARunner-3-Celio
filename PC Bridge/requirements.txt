@@ -1,3 +1,5 @@
 python-socketio[client]==5.18.1
 pyserial==3.5
 python-engineio==4.15.1
+truststore==0.10.4
+certifi>=2025.11.12

@@ -8,7 +8,15 @@ if not exist "index.html" (
     exit /b 1
 )
 
-if exist ".venv\Scripts\python.exe" goto dependencies
+:: A .venv only works on the PC that made it: it stores the full path of that
+:: PC's Python. If this one does not run here (folder copied from another PC,
+:: or Python reinstalled), delete it and build a fresh one with this PC's Python.
+if exist ".venv\Scripts\python.exe" (
+    ".venv\Scripts\python.exe" -c "import sys" >nul 2>&1
+    if not errorlevel 1 goto dependencies
+    echo The bridge's Python setup was made on another PC or an older Python. Rebuilding it ...
+)
+if exist ".venv" rmdir /s /q ".venv"
 echo Setting up the bridge in this folder ...
 py -3 -c "import sys; sys.exit(not sys.version_info[:2] >= (3, 10))" >nul 2>&1
 if not errorlevel 1 (

@@ -1,8 +1,0 @@
-{
-    "runSettings": {
-        "jitPatchAddresses": [
-            "0x080000E8",
-            "0x080000F8"
-        ]
-    }
-}

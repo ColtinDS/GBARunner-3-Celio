@@ -73,9 +73,13 @@ void receiveDs(int length) {
         }
         Serial.println(line);
     } else if (length == 8 && memcmp(raw, "DS-HELLO", 8) == 0) {
-        epoch = 0;
+        // Keep the tracked epoch. Clearing it here dropped every valid TO_RUBY
+        // reply that arrived between a DS-HELLO and the next D1 packet. The DS
+        // already rejects replies from an old epoch, so nothing stale gets through.
         pongPending = true;
         Serial.println("FROM_DS DS-HELLO");
+    } else if (length == 7 && memcmp(raw, "DS-IDLE", 7) == 0) {
+        // Standby keepalive from the DS (Wi-Fi mode on, not in the Cable Club yet).
     } else if (length == 10 && memcmp(raw, "DS-PONG-OK", 10) == 0) {
         Serial.println("FROM_DS DS-PONG-OK");
     } else if (length >= 4 && memcmp(raw, "SIO", 3) == 0) {
@@ -89,7 +93,8 @@ void setup() {
     Serial.begin(115200);
     delay(1500);
     WiFi.mode(WIFI_AP);
-    if (!WiFi.softAP("DSLINK-LAB")) {
+    // Open network on channel 1: the runner only scans channel 1.
+    if (!WiFi.softAP("DSLINK-LAB", nullptr, 1)) {
         Serial.println("Access point failed");
         return;
     }

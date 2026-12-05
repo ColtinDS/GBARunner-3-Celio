@@ -1,7 +1,11 @@
 #include "common.h"
 #include "GbaSaveIpcService.h"
 
-#define SAVE_WAIT_FRAMES    10
+#define SAVE_WAIT_FRAMES        10
+// Flash/EEPROM saves (saveDataSize == 0) are written to the file as the game saves; the
+// ARM9 only has to sync it. Wait for the game to stop writing for a second, so a whole
+// save is synced once and is on the card within about 1-2 seconds of finishing.
+#define FILE_SYNC_WAIT_FRAMES   60
 
 void GbaSaveIpcService::OnMessageReceived(u32 data)
 {
@@ -19,7 +23,9 @@ void GbaSaveIpcService::OnMessageReceived(u32 data)
 
 void GbaSaveIpcService::Update()
 {
-    if (!_saveShared || _saveShared->saveDataSize == 0 || isDSiMode())
+    // Also flash saves (saveDataSize == 0) and DSi mode: before, neither was ever written
+    // back until power-off, so a 3DS or DSi could lose saves.
+    if (!_saveShared)
         return;
 
     switch (_saveShared->saveState)
@@ -31,7 +37,7 @@ void GbaSaveIpcService::Update()
         case GBA_SAVE_STATE_DIRTY:
         {
             _saveShared->saveState = GBA_SAVE_STATE_WAIT;
-            _saveWaitCounter = SAVE_WAIT_FRAMES;
+            _saveWaitCounter = _saveShared->saveDataSize == 0 ? FILE_SYNC_WAIT_FRAMES : SAVE_WAIT_FRAMES;
             break;
         }
         case GBA_SAVE_STATE_WAIT:
@@ -53,7 +59,7 @@ void GbaSaveIpcService::Update()
 bool GbaSaveIpcService::FlushSaveIfDirty()
 {
     bool saveIsClean;
-    if (!_saveShared || _saveShared->saveDataSize == 0)
+    if (!_saveShared)
     {
         saveIsClean = true;
     }

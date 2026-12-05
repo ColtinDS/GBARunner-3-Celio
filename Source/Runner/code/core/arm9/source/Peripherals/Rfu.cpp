@@ -1218,104 +1218,183 @@ static u32 cableCodeSignature(const u8* code, unsigned size,
     return hash;
 }
 
-static bool installFrlgRev1Cable(bool startActive)
+// Link-cable hooks for every Ruby, Sapphire, Emerald, FireRed and LeafGreen ROM, any
+// language or revision. Each link function is found by a fingerprint of its code: the
+// first word, then an FNV-1a hash that skips every relocatable part (both halves of each
+// BL, every literal-pool word an LDR =x loads, and switch-table entries). The fingerprints
+// were taken from the English ROMs at the addresses pret's symbol files give, and checked
+// against all 47 retail versions: each function matches exactly once in every ROM, and
+// the results equal the earlier hard-coded tables wherever those existed.
+struct CodeFingerprint
 {
-    // Fingerprints of the English FireRed cable functions, skipping only the
-    // identified literal pools and calls whose addresses can move between ROMs.
-    static constexpr RomRelocation serialRelocations[] = {
-        {0x06,4}, {0x36,4}, {0x50,4}, {0x5e,4}, {0x7e,4}, {0x90,4}, {0xc8,4},
-        {0xd0,0x1c}, {0x118,0x1c}, {0x140,4}, {0x158,4}, {0x180,4}, {0x190,4}, {0x1e8,4},
-    };
-    static constexpr RomRelocation getIdRelocations[] = {{0x14,4}, {0x1c,4}};
-    static constexpr RomRelocation wirelessIdRelocations[] = {{0x14,4}};
-    constexpr u32 main2Distance = 0x17b0;
-    constexpr u32 getIdDistance = 0xe98;
-    constexpr u32 multiSiDistance = 0x248;
+    u32 prefix;
+    u16 size;
+    u8 relocationCount;
+    RomRelocation relocations[10];
+    u32 hash;
+};
+
+enum : unsigned { kDisableSerial, kEnableSerial, kLinkMain1, kGetMultiplayerId, kLinkMain2, kGetSioMultiSi, kLinkFunctionCount };
+
+// Ruby / Sapphire (link.c without the wireless adapter)
+static constexpr CodeFingerprint kRsLink[kLinkFunctionCount] = {
+    {0xb081b530u, 0x060, 2, {{0x34,0x4}, {0x40,0x20}}, 0x8e730eedu},
+    {0xb081b5f0u, 0x0bc, 2, {{0x50,0x4}, {0x78,0x44}}, 0x866099ecu},
+    {0x1c04b5f0u, 0x12a, 10, {{0x1c,0x20}, {0x44,0x4}, {0x4e,0x4}, {0x5c,0x4}, {0x6a,0x4}, {0x84,0x4}, {0x94,0xc}, {0xa8,0x4}, {0xae,0x4}, {0xec,0x4}}, 0x84b0c49bu},
+    {0x68004802u, 0x010, 1, {{0xc,0x4}}, 0x775cd261u},
+    {0x1c04b530u, 0x078, 4, {{0x10,0x4}, {0x44,0x4}, {0x50,0x8}, {0x64,0x14}}, 0xc35875aeu},
+    {0x88004802u, 0x010, 1, {{0xc,0x4}}, 0x8f61a7e4u},
+};
+
+// Emerald / FireRed / LeafGreen (link.c with the wireless adapter)
+static constexpr CodeFingerprint kEmFrlgLink[kLinkFunctionCount] = {
+    {0xb081b500u, 0x058, 3, {{0x6,0x4}, {0x36,0x4}, {0x40,0x18}}, 0x0e9414dbu},
+    {0xb081b530u, 0x094, 4, {{0x6,0x4}, {0x26,0x4}, {0x38,0x4}, {0x60,0x34}}, 0x807b582au},
+    {0x1c04b5f0u, 0x12a, 10, {{0x1c,0x20}, {0x44,0x4}, {0x4e,0x4}, {0x5c,0x4}, {0x6a,0x4}, {0x84,0x4}, {0x94,0xc}, {0xa8,0x4}, {0xae,0x4}, {0xec,0x4}}, 0x84b0c49bu},
+    {0x4804b500u, 0x028, 1, {{0x14,0xc}}, 0xff9b4d2bu},
+    {0x1c04b530u, 0x078, 4, {{0x10,0x4}, {0x44,0x4}, {0x50,0x8}, {0x64,0x14}}, 0xc35875aeu},
+    {0x88004802u, 0x010, 1, {{0xc,0x4}}, 0x8f61a7e4u},
+};
+
+// Offsets inside the found functions (identical in every version)
+constexpr u32 kLinkMain1GLinkLiteral = 0x1c;        // ldr rX, =gLink
+constexpr u32 kGetMpIdWirelessTypeLiteral = 0x14;   // ldr rX, =gWirelessCommType
+constexpr u32 kGetMpIdRfuCall = 0x1c;               // bl Rfu_GetMultiplayerId
+constexpr u32 kLinkMain2IdRead = 0x3c;              // inlined multiplayer id read, becomes bl GetMultiplayerId
+
+struct CableHooks
+{
+    bool emeraldFrlg;
+    u32 function[kLinkFunctionCount]; // ROM offsets
+    u32 gLink;
+    u32 wirelessCommType;             // Emerald/FRLG only
+    u32 rfuGetMultiplayerId;          // Emerald/FRLG only, GBA address
+};
+
+static u16 romHalf(u32 offset)
+{
+    return *reinterpret_cast<const u16*>(ROM_LINEAR_DS_ADDRESS + offset);
+}
+
+static u32 romWord(u32 offset)
+{
+    // ROM offsets here can be 2-aligned: build the word from halfwords.
+    return romHalf(offset) | (static_cast<u32>(romHalf(offset + 2)) << 16);
+}
+
+/// @brief Finds the one place in the linear ROM area where this code is. 0 when absent or ambiguous.
+static u32 findCode(const CodeFingerprint& fp)
+{
     const auto* rom = reinterpret_cast<const u8*>(ROM_LINEAR_DS_ADDRESS);
-    u32 match = 0;
-    u32 gameLink = 0;
-    u32 wirelessType = 0;
-    u32 wirelessId = 0;
-    for (u32 offset = main2Distance; offset <= 0x20000u - 0x226u; offset += 4)
+    const u16 low = fp.prefix & 0xFFFF;
+    const u16 high = fp.prefix >> 16;
+    u32 found = 0;
+    for (u32 offset = 0xC0; offset + fp.size <= ROM_LINEAR_SIZE; offset += 2)
     {
-        const auto* serial = rom + offset;
-        if (*reinterpret_cast<const u32*>(serial) != 0xb081b500u ||
-            cableCodeSignature(serial, 0x226, serialRelocations, sizeof(serialRelocations) / sizeof(*serialRelocations)) != 0xa290c363u ||
-            cableCodeSignature(rom + offset - main2Distance, 8) != 0xe6f1534eu ||
-            cableCodeSignature(rom + offset - multiSiDistance, 0x10) != 0x5fbe058bu)
+        if (romHalf(offset) != low || romHalf(offset + 2) != high)
             continue;
-
-        const u32 getId = offset - getIdDistance;
-        const auto* id = rom + getId;
-        if (cableCodeSignature(id, 0x28, getIdRelocations, 2) != 0x7d01e308u)
+        if (cableCodeSignature(rom + offset, fp.size, fp.relocations, fp.relocationCount) != fp.hash)
             continue;
+        if (found)
+            return 0; // two copies: don't guess
+        found = offset;
+    }
+    return found;
+}
 
-        const u32 candidateLink = *reinterpret_cast<const u32*>(serial + 0x118);
-        const u32 candidateType = *reinterpret_cast<const u32*>(id + 0x14);
-        if (candidateLink < 0x03000000u || (candidateLink & 3u) ||
-            candidateLink > 0x03008000u - kRsGLinkSize ||
-            candidateType < 0x03000000u || candidateType >= 0x03008000u ||
-            (candidateType >= candidateLink && candidateType < candidateLink + kRsGLinkSize))
-            continue;
+static bool locateCableHooks(CableHooks& hooks)
+{
+    const CodeFingerprint* set = kEmFrlgLink;
+    hooks.emeraldFrlg = true;
+    hooks.function[kDisableSerial] = findCode(set[kDisableSerial]);
+    if (!hooks.function[kDisableSerial])
+    {
+        set = kRsLink;
+        hooks.emeraldFrlg = false;
+        hooks.function[kDisableSerial] = findCode(set[kDisableSerial]);
+        if (!hooks.function[kDisableSerial])
+            return false;
+    }
+    for (unsigned i = kEnableSerial; i < kLinkFunctionCount; ++i)
+    {
+        hooks.function[i] = findCode(set[i]);
+        if (!hooks.function[i])
+            return false;
+    }
 
-        bool sameLinkPointer = true;
-        static constexpr unsigned linkPointerOffsets[] = {0x50u, 0xc8u, 0x140u, 0x158u, 0x180u, 0x190u, 0x1e8u};
-        for (unsigned at : linkPointerOffsets)
-        {
-            if (*reinterpret_cast<const u32*>(serial + at) != candidateLink)
-                sameLinkPointer = false;
-        }
-        if (!sameLinkPointer)
-            continue;
+    hooks.gLink = romWord(hooks.function[kLinkMain1] + kLinkMain1GLinkLiteral);
+    if (hooks.gLink < 0x03000000u || (hooks.gLink & 3u) || hooks.gLink > 0x03008000u - kRsGLinkSize)
+        return false;
 
-        const u16 blHi = *reinterpret_cast<const u16*>(id + 0x1c);
-        const u16 blLo = *reinterpret_cast<const u16*>(id + 0x1e);
+    hooks.wirelessCommType = 0;
+    hooks.rfuGetMultiplayerId = 0;
+    if (hooks.emeraldFrlg)
+    {
+        const u32 getId = hooks.function[kGetMultiplayerId];
+        hooks.wirelessCommType = romWord(getId + kGetMpIdWirelessTypeLiteral);
+        if (hooks.wirelessCommType < 0x03000000u || hooks.wirelessCommType >= 0x03008000u ||
+            (hooks.wirelessCommType >= hooks.gLink && hooks.wirelessCommType < hooks.gLink + kRsGLinkSize))
+            return false;
+        const u16 blHi = romHalf(getId + kGetMpIdRfuCall);
+        const u16 blLo = romHalf(getId + kGetMpIdRfuCall + 2);
         if ((blHi & 0xf800u) != 0xf000u || (blLo & 0xf800u) != 0xf800u)
-            continue;
+            return false;
         u32 displacement = ((blHi & 0x7ffu) << 12) | ((blLo & 0x7ffu) << 1);
         if (displacement & (1u << 22))
             displacement |= 0xff800000u;
-        const u32 target = getId + 0x20u + displacement;
-        if (target < 0x20000u || target > ROM_LINEAR_SIZE - 0x22u || (target & 3u) ||
-            cableCodeSignature(rom + target, 0x22, wirelessIdRelocations, 1) != 0x6d87b99fu)
-            continue;
-
-        if (match)
-            return false;
-        match = offset;
-        gameLink = candidateLink;
-        wirelessType = candidateType;
-        wirelessId = ROM_LINEAR_GBA_ADDRESS + target;
+        hooks.rfuGetMultiplayerId = 0x08000000u + getId + kGetMpIdRfuCall + 4u + displacement;
     }
-    if (!match)
-        return false;
+    return true;
+}
 
-    patchRom16(match, 0xdf95);
-    patchRom16(match + 0x58u, 0xdf98);
-    patchRom16(match + 0xfcu, 0xdf96);
-    patchRom16(match - getIdDistance, 0xdf97);
-    const u32 main2 = match - main2Distance;
-    patchRom16(main2, 0xf000);
-    patchRom16(main2 + 2, 0xfc8a);
-    patchRom32(main2 + 4, 0x46c046c0u);
-    patchRom32(match - multiSiDistance, 0x47702000u);
+/// @brief Thumb BL from one ROM offset to another, as two halfwords.
+static void patchRomBl(u32 from, u32 to)
+{
+    const u32 displacement = to - (from + 4u);
+    patchRom16(from, 0xf000u | ((displacement >> 12) & 0x7ffu));
+    patchRom16(from + 2, 0xf800u | ((displacement >> 1) & 0x7ffu));
+}
 
+static void installCableHooks(const CableHooks& hooks, bool patchSioMultiSi)
+{
+    patchRom16(hooks.function[kDisableSerial], 0xdf95);
+    patchRom16(hooks.function[kLinkMain1], 0xdf96);
+    patchRom16(hooks.function[kGetMultiplayerId], 0xdf97);
+    patchRom16(hooks.function[kEnableSerial], 0xdf98);
+    // LinkMain2 reads the multiplayer id inline; call GetMultiplayerId (now the hook) instead.
+    const u32 idRead = hooks.function[kLinkMain2] + kLinkMain2IdRead;
+    patchRomBl(idRead, hooks.function[kGetMultiplayerId]);
+    patchRom32(idRead + 4, 0x46c046c0u); // nop; nop
+    if (patchSioMultiSi)
+        patchRom32(hooks.function[kGetSioMultiSi], 0x47702000u); // GetSioMultiSI: movs r0, #0; bx lr
+}
+
+static void announceMailbox()
+{
     auto& box = gRfuMailbox;
     box.extKeys = 0xFFFFu;
     box.magic = kMailboxMagic;
     dc_flushRange(&box, sizeof(box));
     dc_drainWriteBuffer();
     ipc_sendWordDirect(IPC_FIFO_MSG(IPC_CHANNEL_RFU, reinterpret_cast<u32>(&box) >> 5));
+}
+
+/// @brief Cable-only mode (no wireless adapter): Ruby/Sapphire, and every Emerald/FireRed/
+///        LeafGreen without a wireless adapter table entry. Same as the hardware-tested
+///        English FireRed/LeafGreen rev 1 and Ruby/Sapphire paths.
+static void installCableOnly(const CableHooks& hooks, bool startActive)
+{
+    installCableHooks(hooks, hooks.emeraldFrlg);
+    announceMailbox();
     rsOnly = true;
     hasCable = true;
-    rsRecvTransposed = false;
+    rsRecvTransposed = !hooks.emeraldFrlg;
     celioCable = true;
-    rsGLinkAddr = gameLink;
-    emWirelessTypeAddr = wirelessType;
-    emRfuGetMpIdAddr = wirelessId;
+    rsGLinkAddr = hooks.gLink;
+    emWirelessTypeAddr = hooks.wirelessCommType;
+    emRfuGetMpIdAddr = hooks.rfuGetMultiplayerId;
     linkMode = startActive ? 2u : 0u;
     enabled = true;
-    return true;
 }
 }
 
@@ -1335,90 +1414,51 @@ unsigned rfu_install(u32 gameCode, u8 revision, bool startActive)
         // Announce AFTER zeroing & flushing so ARM7 never sees stale RAM.
         ipc_sendWordDirect(IPC_FIFO_MSG(RFU_DIAG_IPC_CHANNEL, gRfuDiagAddr >> 5));
     }
-    if (gameCode == GAMECODE("AXVJ") || gameCode == GAMECODE("AXPJ") ||
-        gameCode == GAMECODE("AXVE") || gameCode == GAMECODE("AXPE"))
+    CableHooks hooks;
+    const bool cableFound = locateCableHooks(hooks);
+    if (!cableFound)
+        return 1; // not a Gen 3 Pokemon link.c we know
+
+    // English and Japanese Emerald/FireRed/LeafGreen rev 0 also get the wireless adapter,
+    // through the librfu table below. Everything else is cable only.
+    const GameHooks* game = nullptr;
+    if (hooks.emeraldFrlg && revision == 0)
     {
-        struct RsCfg { u16 dis, lm1, gmp, ena, lm2, bl2; u32 sig, gl; };
-        static constexpr RsCfg kRs[2] = {
-            // US 1.2 (AXVE/AXPE) & US-1.2-base CHS Ruby/Sapphire (AXVJ/AXPJ)
-            { 0x871c, 0x8848, 0x7e5c, 0x877c, 0x762c, 0xfc16, 0x7a6ef38bu, 0x03003070u },
-            // JP 1.0/1.1 (AXVJ/AXPJ) & JP-1.1-base CHS Ruby/Sapphire
-            { 0x5d28, 0x5e54, 0x5538, 0x5d88, 0x4d20, 0xfc0a, 0x754a5df3u, 0x03002fe0u },
-        };
-        const auto* bytes = reinterpret_cast<const u8*>(ROM_LINEAR_DS_ADDRESS);
-        for (const auto& c : kRs)
+        for (const auto& candidate : kGames)
+            if (candidate.gameCode == gameCode)
+                game = &candidate;
+    }
+    if (game)
+    {
+        u32 signature = 2166136261;
+        if (game->regionHi <= ROM_LINEAR_SIZE)
         {
-            u32 sig = 2166136261u;
-            for (unsigned i = c.lm1; i < static_cast<unsigned>(c.lm1) + 0x12au; ++i)
-                sig = (sig ^ bytes[i]) * 16777619u;
-            if (sig == c.sig)
+            const auto* bytes = reinterpret_cast<const u8*>(ROM_LINEAR_DS_ADDRESS);
+            for (unsigned i = game->regionLo; i < game->regionHi; ++i)
+                signature = (signature ^ bytes[i]) * 16777619;
+        }
+        else
+        {
+            for (unsigned pos = game->regionLo; pos < game->regionHi; )
             {
-                patchRom16(c.dis, 0xdf95); // DisableSerial
-                patchRom16(c.lm1, 0xdf96); // LinkMain1
-                patchRom16(c.gmp, 0xdf97); // GetMultiplayerId
-                patchRom16(c.ena, 0xdf98); // EnableSerial
-                patchRom16(c.lm2, 0xf000); // LinkMain2: bl GetMultiplayerId
-                patchRom16(c.lm2 + 2, c.bl2);
-                patchRom32(c.lm2 + 4, 0x46c046c0u); // nop; nop
-                auto& box = gRfuMailbox;
-                box.extKeys = 0xFFFFu;
-                box.magic = kMailboxMagic;
-                dc_flushRange(&box, sizeof(box));
-                dc_drainWriteBuffer();
-                ipc_sendWordDirect(IPC_FIFO_MSG(IPC_CHANNEL_RFU, reinterpret_cast<u32>(&box) >> 5));
-                rsOnly = true;
-                hasCable = true;
-                rsRecvTransposed = true;
-                celioCable = gameCode == GAMECODE("AXVE") || gameCode == GAMECODE("AXPE") ||
-                             gameCode == GAMECODE("AXVJ");
-                rsGLinkAddr = c.gl;
-                emWirelessTypeAddr = 0;
-                emRfuGetMpIdAddr = 0;
-                linkMode = startActive ? 2u : 0u;
-                enabled = true;
-                return 3;
+                const auto* blk = reinterpret_cast<const u8*>(sdc_getRomBlock(0x08000000u + pos));
+                unsigned off = pos & SDC_BLOCK_MASK;
+                unsigned chunk = SDC_BLOCK_SIZE - off;
+                if (pos + chunk > game->regionHi)
+                    chunk = game->regionHi - pos;
+                for (unsigned i = 0; i < chunk; ++i)
+                    signature = (signature ^ blk[off + i]) * 16777619;
+                pos += chunk;
             }
         }
+        if (signature != game->expectedSignature)
+            game = nullptr; // modified librfu: fall back to cable only
     }
-    if (revision == 1 && (gameCode == GAMECODE("BPGE") || gameCode == GAMECODE("BPRE")))
-        return installFrlgRev1Cable(startActive) ? 3 : 2;
 
-    if (revision != 0)
-    {
-        return 1;
-    }
-    const GameHooks* game = nullptr;
-    for (const auto& candidate : kGames)
-        if (candidate.gameCode == gameCode)
-            game = &candidate;
     if (!game)
     {
-        return 1;
-    }
-    u32 signature = 2166136261;
-    if (game->regionHi <= ROM_LINEAR_SIZE)
-    {
-        const auto* bytes = reinterpret_cast<const u8*>(ROM_LINEAR_DS_ADDRESS);
-        for (unsigned i = game->regionLo; i < game->regionHi; ++i)
-            signature = (signature ^ bytes[i]) * 16777619;
-    }
-    else
-    {
-        for (unsigned pos = game->regionLo; pos < game->regionHi; )
-        {
-            const auto* blk = reinterpret_cast<const u8*>(sdc_getRomBlock(0x08000000u + pos));
-            unsigned off = pos & SDC_BLOCK_MASK;
-            unsigned chunk = SDC_BLOCK_SIZE - off;
-            if (pos + chunk > game->regionHi)
-                chunk = game->regionHi - pos;
-            for (unsigned i = 0; i < chunk; ++i)
-                signature = (signature ^ blk[off + i]) * 16777619;
-            pos += chunk;
-        }
-    }
-    if (signature != game->expectedSignature)
-    {
-        return 2;
+        installCableOnly(hooks, startActive);
+        return 3;
     }
 
     activeStwiPtr = game->stwiPtr;
@@ -1427,68 +1467,16 @@ unsigned rfu_install(u32 gameCode, u8 revision, bool startActive)
     patchRom16(game->svc96, 0xdf96);
     patchRom16(game->svc97, 0xdf97);
     patchRom32(game->svc98, kSerialIrqInstruction);
+    announceMailbox();
 
-    auto& box = gRfuMailbox;
-    box.extKeys = 0xFFFFu;
-    box.magic = kMailboxMagic;
-    dc_flushRange(&box, sizeof(box));
-    dc_drainWriteBuffer();
-    ipc_sendWordDirect(IPC_FIFO_MSG(IPC_CHANNEL_RFU, reinterpret_cast<u32>(&box) >> 5));
+    installCableHooks(hooks, true);
     rsOnly = false;
-    hasCable = false;
+    hasCable = true;
     rsRecvTransposed = false;
-    celioCable = false;
-    rsGLinkAddr = 0;
-    emWirelessTypeAddr = 0;
-    emRfuGetMpIdAddr = 0;
-    {
-        struct CableCfg { u32 code; u16 dis, lm1, gmp, ena, lm2, bl2, gsi, pad; u32 gl, wt, rmp; };
-        static constexpr CableCfg kCable[6] = {
-            { GAMECODE("BPEJ"), 0xaff8, 0xb0f4, 0xa02c, 0xb050, 0x95b8, 0xfd38, 0xadc4, 0, 0x03003210u, 0x0300319cu, 0x0800ffd0u },
-            { GAMECODE("BPEE"), 0xb53c, 0xb638, 0xa468, 0xb594, 0x9a1c, 0xfd24, 0xb2e8, 0, 0x03003170u, 0x030030fcu, 0x080104d0u },
-            { GAMECODE("BPRJ"), 0xac7c, 0xad78, 0x9e24, 0xacd4, 0x9510, 0xfc88, 0xaa54, 0, 0x03003ff0u, 0x03003f7cu, 0x080fb534u },
-            { GAMECODE("BPGJ"), 0xac7c, 0xad78, 0x9e24, 0xacd4, 0x9510, 0xfc88, 0xaa54, 0, 0x03003ff0u, 0x03003f7cu, 0x080fb50cu },
-            { GAMECODE("BPRE"), 0xb29c, 0xb398, 0xa404, 0xb2f4, 0x9aec, 0xfc8a, 0xb054, 0, 0x03003fb0u, 0x03003f3cu, 0x080fa4c8u },
-            { GAMECODE("BPGE"), 0xb29c, 0xb398, 0xa404, 0xb2f4, 0x9aec, 0xfc8a, 0xb054, 0, 0x03003fb0u, 0x03003f3cu, 0u },
-        };
-        for (const auto& c : kCable)
-        {
-            if (c.code == gameCode &&
-                *reinterpret_cast<const u16*>(ROM_LINEAR_DS_ADDRESS + c.dis) == 0xb500u &&
-                *reinterpret_cast<const u16*>(ROM_LINEAR_DS_ADDRESS + c.lm1) == 0xb5f0u)
-            {
-                u32 rmp = c.rmp;
-                if (!rmp)
-                {
-                    const u16 h1 = *reinterpret_cast<const u16*>(ROM_LINEAR_DS_ADDRESS + c.gmp + 0x1cu);
-                    const u16 h2 = *reinterpret_cast<const u16*>(ROM_LINEAR_DS_ADDRESS + c.gmp + 0x1eu);
-                    if ((h1 & 0xF800u) == 0xF000u && (h2 & 0xF800u) == 0xF800u)
-                    {
-                        u32 imm = (static_cast<u32>(h1 & 0x7FFu) << 12) | (static_cast<u32>(h2 & 0x7FFu) << 1);
-                        if (imm & (1u << 22)) imm |= 0xFF800000u;
-                        rmp = 0x08000000u + c.gmp + 0x20u + imm;
-                    }
-                }
-                if (!rmp)
-                    break;
-                patchRom16(c.dis, 0xdf95);
-                patchRom16(c.lm1, 0xdf96);
-                patchRom16(c.gmp, 0xdf97);
-                patchRom16(c.ena, 0xdf98);
-                patchRom16(c.lm2, 0xf000);
-                patchRom16(c.lm2 + 2, c.bl2);
-                patchRom32(c.lm2 + 4, 0x46c046c0u);
-                if (*reinterpret_cast<const u16*>(ROM_LINEAR_DS_ADDRESS + c.gsi) == 0x4802u)
-                    patchRom32(c.gsi, 0x47702000u); // GetSioMultiSi: movs r0, #0; bx lr
-                hasCable = true;
-                celioCable = gameCode == GAMECODE("BPEE") || gameCode == GAMECODE("BPRE") || gameCode == GAMECODE("BPGE");
-                rsGLinkAddr = c.gl;
-                emWirelessTypeAddr = c.wt;
-                emRfuGetMpIdAddr = rmp;
-                break;
-            }
-        }
-    }
+    celioCable = true;
+    rsGLinkAddr = hooks.gLink;
+    emWirelessTypeAddr = hooks.wirelessCommType;
+    emRfuGetMpIdAddr = hooks.rfuGetMultiplayerId;
     linkMode = startActive ? 1u : 0u;
     enabled = true;
     return 3;

@@ -34,6 +34,23 @@ gba_save_shared_t gGbaSaveShared;
 static DWORD sClusterTable[64];
 static u32 sSkipSaveCheckInstruction;
 
+// Deferred sync of the save file (flash and EEPROM saves, which write the file directly).
+// Every write marks the save dirty, like an SRAM store does; the ARM7 waits until the game
+// has stopped writing for a moment, then the VBlank handler syncs the file once. A finished
+// save reaches the card within about a second, without a sync per sector while saving.
+// u32: VRAM .bss ignores byte writes.
+static u32 sFileSyncPending;
+// Nonzero while a save SWI is inside FatFs: the VBlank sync must not run in the middle of it.
+static u32 sFileBusy;
+
+static void markSaveFileDirty()
+{
+    sFileSyncPending = 1;
+    gGbaSaveShared.saveState = GBA_SAVE_STATE_DIRTY;
+    dc_drainWriteBuffer();
+    emu_vblankIrqSkipSaveCheckInstruction = 0; // nop: check the save state on VBlank
+}
+
 // Slot2 GBA cart save support
 // temporarily
 extern FIL gFile;
@@ -192,6 +209,7 @@ extern "C" bool sav_readSaveBlockFromFile(u32 saveAddress, u8* dst, u32 size)
     if (size == 0)
         return true;
 
+    ++sFileBusy;
     vm_enableNestedIrqs();
     bool success = true;
     if (Environment::IsIsNitroEmulator())
@@ -216,11 +234,13 @@ extern "C" bool sav_readSaveBlockFromFile(u32 saveAddress, u8* dst, u32 size)
         }
     }
     vm_disableNestedIrqs();
+    --sFileBusy;
     return success;
 }
 
 extern "C" u8 sav_readSaveByteFromFile(u32 saveAddress)
 {
+    ++sFileBusy;
     vm_enableNestedIrqs();
     u8 saveByte;
     if (Environment::IsIsNitroEmulator())
@@ -236,11 +256,13 @@ extern "C" u8 sav_readSaveByteFromFile(u32 saveAddress)
         f_read(&gSaveFile, &saveByte, 1, &bytesRead);
     }
     vm_disableNestedIrqs();
+    --sFileBusy;
     return saveByte;
 }
 
 extern "C" void sav_writeSaveByteToFile(u32 saveAddress, u8 data)
 {
+    ++sFileBusy;
     vm_enableNestedIrqs();
     if (Environment::IsIsNitroEmulator())
     {
@@ -253,22 +275,32 @@ extern "C" void sav_writeSaveByteToFile(u32 saveAddress, u8 data)
         f_lseek(&gSaveFile, saveAddress);
         UINT bytesWritten = 0;
         f_write(&gSaveFile, &data, 1, &bytesWritten);
+        markSaveFileDirty();
     }
     vm_disableNestedIrqs();
+    --sFileBusy;
 }
 
 extern "C" void sav_flushSaveFile(void)
 {
-    vm_enableNestedIrqs();
+    // Deferred: the VBlank handler syncs the file once the game has finished saving
+    // (see markSaveFileDirty). Syncing here, once per sector, stalled the game.
     if (!Environment::IsIsNitroEmulator())
-    {
-        f_sync(&gSaveFile);
-    }
-    vm_disableNestedIrqs();
+        markSaveFileDirty();
 }
 
 extern "C" void sav_writeSaveToFile(void)
 {
+    // A save SWI is inside FatFs right now: stay in the write state and retry next VBlank.
+    if (sFileBusy)
+        return;
+
+    if (sFileSyncPending && !Environment::IsIsNitroEmulator())
+    {
+        sFileSyncPending = 0;
+        f_sync(&gSaveFile);
+    }
+
     if (gGbaSaveShared.saveDataSize != 0 && !Environment::IsIsNitroEmulator())
     {
         if (g_useSlot2Save)

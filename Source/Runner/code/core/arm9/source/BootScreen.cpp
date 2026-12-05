@@ -134,6 +134,8 @@ void bootScreenWriteRow(int row, const char* text, bool highlight)
 
 void bootScreenClose()
 {
+    if (!sScreenOpen)
+        return;
     REG_DISPCNT_SUB = 0x00010000;
     bootScreenClear();
     // Clear the glyph tiles too, so nothing stale is left in VRAM C.

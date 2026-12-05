@@ -7,6 +7,18 @@
 - The game picker remembers the last ROM folder. SD saves go in the `saves` folder beside the ROM. In DS mode, a ROM can use an inserted cartridge's save if their game codes match. Booting a cartridge directly uses its own save.
 - Fixed startup handling for ROM paths passed by a launcher and added on-screen errors for missing ROMs, missing BIOS files, and unreadable SD cards.
 
+## Every language and revision
+
+- Celio linking now works with **every language and revision** of Ruby, Sapphire, Emerald, FireRed, and LeafGreen: English, Japanese, French, German, Italian, and Spanish. Before, only the English games linked.
+- The runner now finds the game's link code by fingerprint instead of a list of fixed addresses. It was checked against all 47 retail versions, and ROM hacks that leave the link code alone are covered too.
+- For Emerald in any language, copy the matching file from `_gba/configs` to your SD card (for example `BPEI00.json` for Italian).
+
+## Saves
+
+- **Fixed lost saves.** The end of a Gen 3 save could stay in memory instead of reaching the SD card, so turning the console off made the game load its older save. This could also undo an online trade.
+- Saves now reach the SD card about a second after the game finishes saving, without slowing the game down. Wait 2 seconds after saving before you turn the console off.
+- Saves are now also written in the background on DSi, 2DS, and 3DS, and the power button saves before switching off.
+
 ## Wi-Fi and ESP32-S3
 
 - **L + R + SELECT is more responsive.** Press it once in-game to turn Wi-Fi on and wait for **DS Wi-Fi round trip passed** in the PC Bridge. On DS Lite, the power LED blinks while Wi-Fi is on. Press the shortcut again to turn Wi-Fi off and end any active link.

@@ -435,28 +435,6 @@ static void storeLastRomPath(const char* romPath)
     f_close(file.get());
 }
 
-/// @brief Finds the DLDI driver name the launcher patched into the bootstrap
-///        (still in main RAM below 0x02040000 at this point).
-static const char* findDldiName()
-{
-    for (u32 address = 0x02000000; address < 0x02040000; address += 4)
-    {
-        const auto* words = reinterpret_cast<const u32*>(address);
-        if (words[0] == 0xBF8DA5ED && memcmp(words + 1, " Chishm", 8) == 0)
-        {
-            static char* name = nullptr;
-            if (!name)
-                name = static_cast<char*>(malloc(48));
-            if (!name)
-                return "(OUT OF MEMORY)";
-            memcpy(name, reinterpret_cast<const char*>(address + 0x10), 47);
-            name[47] = 0;
-            return name[0] ? name : "(NO NAME)";
-        }
-    }
-    return "NOT FOUND";
-}
-
 /// @brief Chooses the game: a ROM passed by the launcher, the Slot-2 cartridge,
 ///        or a ROM picked from the SD card. Returns true for the cartridge.
 static bool chooseGame()
@@ -469,16 +447,11 @@ static bool chooseGame()
     }
 
     // There is no Slot-2 in DSi mode (DSi/3DS running TWiLight Menu++ from SD).
-    bootStatus(Environment::IsDsiMode() ? "DSI MODE: NO SLOT 2" : "CHECKING SLOT 2...");
     const bool cartPresent = !Environment::IsDsiMode() && romsrc_detectSlot2Cart();
     constexpr u16 KEY_SELECT_BIT = 1 << 2;
     const bool selectHeld = !(*(vu16*)0x04000130 & KEY_SELECT_BIT);
     if (cartPresent && !selectHeld)
-    {
-        bootStatus("SLOT 2 CARTRIDGE FOUND");
         return true;
-    }
-    bootStatus(cartPresent ? "SELECT HELD: OPENING ROM LIST" : "NO CARTRIDGE: OPENING ROM LIST");
 
     // Heap, not stack: the core's main stack is under 1 KiB.
     auto cartTitleBuffer = std::make_unique<char[]>(16);
@@ -727,9 +700,6 @@ extern "C" void gbaRunnerMain(int argc, char* argv[])
 
     startSplashScreenAnimation();
 
-    bootStatus("DLDI DRIVER:", findDldiName());
-    bootStatus("LAUNCHED FROM:", sLaunchPath[0] ? sLaunchPath : "(LAUNCHER GAVE NO PATH)");
-    bootStatus(shouldMountDsiSd(launchedFromFat) ? "MOUNTING DSI SD CARD..." : "MOUNTING FLASHCART SD (DLDI)...");
     bool mountResult;
     if (shouldMountDsiSd(launchedFromFat))
         mountResult = mountDsiSd();
@@ -739,10 +709,8 @@ extern "C" void gbaRunnerMain(int argc, char* argv[])
     if (!mountResult)
         bootError("COULD NOT READ THE SD CARD", "CHECK THE CARD (AND DLDI PATCH)");
 
-    bootStatus("SD CARD OK. LOADING SETTINGS...");
     gAppSettingsService.TryLoadAppSettings(SETTINGS_FILE_PATH);
 
-    bootStatus("LOADING GBA BIOS...");
     patch_resetSwiPatches();
     if (!loadGbaBios())
         bootError("GBA BIOS NOT FOUND", "PUT BIOS.BIN (16 KB) IN /_GBA/");
@@ -750,22 +718,17 @@ extern "C" void gbaRunnerMain(int argc, char* argv[])
     applyBiosVmPatches();
     if (chooseGame())
     {
-        bootStatus("READING SLOT 2 CARTRIDGE...");
         loadSlot2Rom();
         loadGameSpecificSettings();
-        bootStatus("SETTING UP CARTRIDGE SAVE...");
         prepareSlot2Save();
     }
     else
     {
-        bootStatus("LOADING ROM:", sRomPath);
         loadSdRom(sRomPath);
         loadGameSpecificSettings();
         buildSavePath(sRomPath, sSavePath);
-        bootStatus("LOADING SAVE:", sSavePath);
         prepareSdSave(sSavePath);
     }
-    bootStatus("STARTING GAME...");
     slot2FlashForgetBank();
 
     SelfModifyingPatches().ApplyPatches(gAppSettingsService.GetAppSettings().runSettings);

@@ -218,20 +218,22 @@ static u16 programFlashByte1M(u16 secNo, u32 offset, u8 data)
         return result ? 0x8000 : 0;
     }
     sav_writeSaveByteToFileFromUserMode((secNo << 12) + offset, data);
-    // Flush once per sector instead of once per byte: per-byte f_sync is far
-    // too slow for 1M flash (games time out and report a save failure). The
-    // data is still in the FatFs buffer, so verify reads it back correctly.
+    // sav_flushSaveFileFromUserMode only marks the save file dirty: the VBlank
+    // handler syncs it once the game has stopped writing (Save.cpp). The data is
+    // still in the FatFs buffer until then, so verify reads it back correctly.
     // Japanese FireRed/LeafGreen commit a trade by programming the signature
     // byte separately, after both games are ready. Persist that final buffer.
-    const bool commitsFireRedTrade = offset == 0xff8 && data == 0x25 &&
-        (gRomHeader.gameCode == GAMECODE("BPRJ") || gRomHeader.gameCode == GAMECODE("BPGJ") ||
-         gRomHeader.gameCode == GAMECODE("BPEJ") || gRomHeader.gameCode == GAMECODE("BPEE") ||
-         gRomHeader.gameCode == GAMECODE("BPRE") || gRomHeader.gameCode == GAMECODE("BPGE")) &&
-        gRomHeader.softwareVersion == 0;
-    if (sLastFlashSector != secNo || commitsFireRedTrade)
+    // Gen 3 Pokemon (every language and revision) can also commit a sector by
+    // programming its signature byte (0x08012025 at 0xFF8) on its own, after the rest.
+    const bool commitsSignature = offset == 0xff8 && data == 0x25;
+    // A full-sector write ends on its last byte. Without this the last sector of a save
+    // only reached the card at the next save: switching off lost it, and Pokemon fell
+    // back to its older save slot.
+    const bool endsSector = offset == 0xfff;
+    if (sLastFlashSector != secNo || commitsSignature || endsSector)
     {
         sav_flushSaveFileFromUserMode();
-        sLastFlashSector = secNo;
+        sLastFlashSector = endsSector ? 0xFFFFFFFF : secNo;
     }
     return 0;
 }

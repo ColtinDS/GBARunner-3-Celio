@@ -2,7 +2,7 @@
 
 **[Download GBARunner 3 Celio 1.2.1 (ZIP)](https://github.com/ColtinDS/GBARunner-3-Celio/releases/download/V1.2.1/GBARunner3.Celio1.2.1.zip)**
 
-Play Pokémon solo or use Celio for **2–4 player** link sessions on a Nintendo DS, DS Lite, DSi, 2DS, or 3DS. GBARunner 3 Celio supports all original English retail revisions of Pokémon Ruby, Sapphire, Emerald, FireRed, and LeafGreen.
+Play Pokémon solo or use Celio for **2–4 player** link sessions on a Nintendo DS, DS Lite, DSi, 2DS, or 3DS. GBARunner 3 Celio supports all original retail revisions of Pokémon Ruby, Sapphire, Emerald, FireRed, and LeafGreen.
 
 Version **1.2.1** ships one `.nds` for Slot 2 cartridges and SD card ROMs, a Wi-Fi on/off toggle, an updated Windows PC Bridge, and an updated ESP32 relay. For Celio, use the runner, bridge, and firmware from this release together.
 

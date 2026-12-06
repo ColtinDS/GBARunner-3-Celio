@@ -1,3 +1,9 @@
+# GBARunner 3 Celio 1.2.1
+
+- Fixed a rare save related bug when leaving the game too quickly.
+- Added support to all 47 languages/revisions.
+- Verified on real **DSi and 3DS** hardware. A DS flashcart and TWiLight Menu++ both worked on each console.
+
 # GBARunner 3 Celio 1.2.0
 
 ## Runner and compatibility

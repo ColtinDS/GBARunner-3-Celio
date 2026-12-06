@@ -134,6 +134,8 @@ The ARM7 sends the multiplayer commands over DS Wi-Fi to the ESP32, which relays
 
 ## Compatibility and test status
 
+We verified **1.2.1** on real **DSi and 3DS** hardware. A DS flashcart and TWiLight Menu++ both worked on each console.
+
 For **1.2.0**, we tested Slot 2 on a DS Lite with **R4, DSpico, and DSTWO**. We also tested **TWiLight Menu++ on 3DS**. Other flashcarts may work if they can launch homebrew and provide an ARM7-compatible DLDI driver.
 
 Hardware tests of the build included in 1.1.0 passed for **2-player battles**, **4-player Multi Battle**, and **2-, 3-, and 4-player Record Mixing**. In the 3- and 4-player Record Mixing tests, everyone finished saving and a partner's Secret Base was visible after reloading.

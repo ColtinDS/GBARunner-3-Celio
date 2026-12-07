@@ -6,7 +6,7 @@ Play Pokémon solo or use Celio for **2–4 player** link sessions on a Nintendo
 
 Version **1.2.2** carries forward the published 1.2.1 runner, Windows PC Bridge, ESP32-S3 relay firmware, and game settings unchanged. It adds a **separate, optional DS Download Play source**. That addition is not compiled, and the release contains no Download Play sender or bootable Download Play runner. The standard runner continues to launch from a flashcart or TWiLight Menu++.
 
-The optional source is in [Download Play](<Download Play/README.md>). The local sender build would require your own GBA BIOS and your own legally dumped **DS Download Station Volume 1**. The supplied snapshot is incomplete; its build scripts cannot produce a sender on their own.
+The optional source is in [Download Play](<Download Play/README.md>). The local sender build will require your own GBA BIOS and your own legally dumped **DS Download Station Volume 1**. The supplied snapshot is incomplete; its build scripts cannot produce a sender on their own.
 
 ## Before you start
 

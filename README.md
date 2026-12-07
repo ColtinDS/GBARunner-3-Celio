@@ -89,7 +89,7 @@ Use the unchanged **1.2.1 ESP32-S3 relay firmware** in `ESP32-S3 Firmware/CELIO 
 3. Choose `CELIO RELAY NDS 1.2.1.bin` from the ZIP's **ESP32-S3 Firmware** folder. Set the address to `0x0`. If the page already shows `0x` beside the address box, type `0`. Click **Program** and wait for it to finish.
 4. Close the flasher tab so the PC bridge can use the port. If the board has not restarted, press **RESET** once.
 
-If the board does not appear or connect, see the [ESP32 README](ESP32/README.md).
+If the board does not appear or connect, see the [ESP32 setup guide in the repository](https://github.com/ColtinDS/GBARunner-3-Celio/blob/main/ESP32/README.md).
 
 ## 3. Start the Windows bridge
 
@@ -153,6 +153,10 @@ LeafGreen rev 1 was explicitly confirmed on hardware. FireRed rev 0 was explicit
 Local tests confirmed that Celio hooks install on both 1.0.0 runners for retail English FireRed rev 0 and rev 1, and LeafGreen rev 0 and rev 1.
 
 The earlier browser bridge passed local tests with a simulated COM port and Celio reference server. These covered a Wi-Fi check, room controls, automatic seat requests, and the linked command exchange for both Slot 1 and Slot 2.
+
+## Source and build status
+
+In the repository, `Source/Runner` is the earlier 1.2.0 source baseline. Its rebuild script still identifies its output as 1.2.0; it does not reproduce the unchanged 1.2.1 binary in this release. The separate `Download Play` folder contains only the source fragments from the supplied ZIP. Its scripts now report missing dependencies before building, and no Download Play output was compiled for 1.2.2. See the [repository build notes](https://github.com/ColtinDS/GBARunner-3-Celio/blob/main/BUILD.md) and the [Download Play source inventory](<Download Play/BUILD.md>).
 
 ## AI assistance
 

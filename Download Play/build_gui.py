@@ -92,6 +92,7 @@ class BuildWindow(tk.Tk):
         self.target = ttk.Combobox(main, values=list(TARGETS), state="readonly", width=46)
         self.target.current(0)
         self.target.pack(anchor="w", pady=(3, 0))
+        self.target.bind("<<ComboboxSelected>>", lambda _event: self.update_source_status())
         self.button = ttk.Button(main, text="Build", command=self.start)
         self.button.pack(anchor="w", pady=(8, 10))
         self.status = tk.StringVar(value="Choose your two files.")
@@ -103,7 +104,18 @@ class BuildWindow(tk.Tk):
         scroll = ttk.Scrollbar(frame, command=self.log.yview)
         scroll.pack(side="right", fill="y")
         self.log.configure(yscrollcommand=scroll.set)
+        self.update_source_status()
         self.after(100, self.drain)
+
+    def update_source_status(self):
+        missing = build.missing_source_paths(TARGETS[self.target.get()])
+        self.button.configure(state="disabled" if missing else "normal")
+        if missing:
+            self.status.set("Source snapshot incomplete. See the missing paths below.")
+            self.append("Missing source paths for this output:\n" +
+                        "".join(f"  {name}\n" for name in missing))
+        else:
+            self.status.set("Choose your two files.")
 
     def append(self, text):
         self.log.configure(state="normal")
@@ -112,6 +124,11 @@ class BuildWindow(tk.Tk):
         self.log.configure(state="disabled")
 
     def start(self):
+        missing = build.missing_source_paths(TARGETS[self.target.get()])
+        if missing:
+            messagebox.showerror("Incomplete source", "Missing source paths:\n" +
+                                 "\n".join(missing))
+            return
         if not all(row.check() for row in self.rows):
             messagebox.showerror("Wrong files", "Both files must match their expected SHA-1.")
             return
@@ -139,7 +156,7 @@ class BuildWindow(tk.Tk):
             if kind == "log":
                 self.append(value)
                 continue
-            self.button.configure(state="normal")
+            self.update_source_status()
             if value == 0:
                 self.status.set(f"Build complete. Files are in {build.OUT}")
                 messagebox.showinfo("Build complete", f"Files are in {build.OUT}")

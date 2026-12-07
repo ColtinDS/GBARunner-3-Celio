@@ -1,6 +1,6 @@
 # Build notes for GBARunner 3 Celio 1.2.2
 
-The 1.2.2 release ZIP keeps the published 1.2.1 NDS, bridge, firmware, and settings byte for byte. No 1.2.2 runner or Download Play sender was compiled. The standard runner source below retains its existing rebuild path, which produces a separate build and does not reproduce the published 1.2.1 binary. The optional source snapshot and its missing build dependencies are described in [Download Play/BUILD.md](<Download Play/BUILD.md>).
+The 1.2.2 release ZIP keeps the published 1.2.1 NDS, bridge, firmware, and settings byte for byte. No 1.2.2 runner or Download Play sender was compiled. The standard runner source below is an earlier 1.2.0 baseline; its rebuild produces a separate build and does not reproduce the published 1.2.1 binary. The optional source snapshot and its missing build dependencies are described in [Download Play/BUILD.md](<Download Play/BUILD.md>).
 
 The single runner source is in `Source/Runner`. It includes the ARM7, ARM9, bootstrap, and bundled libtwl components. The build uses the project-local libnds 1.8.3 in `Source/libnds-1.8.3`.
 

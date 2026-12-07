@@ -14,4 +14,8 @@ This folder is kept separate so the released Celio runner and its rebuild path d
 
 ## Credits
 
+**Gericom** created GBARunner3, the GBA hypervisor used as the foundation for this runner. [GBARunner3](https://github.com/Gericom/GBARunner3)
+
+**Gericom** also helped develop HaxxStation, which was used during development of the optional DS Download Play feature.
+
 **Shinygati** developed the ESP32 sender firmware for the 1.2.2 Download Play work. The firmware source and compiled sender image are not included in the supplied ZIP, so this release does not distribute them. See the main [credits](../README.md#credits) for the existing Celio project contributors.

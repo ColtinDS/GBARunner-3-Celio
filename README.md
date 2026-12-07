@@ -165,6 +165,7 @@ The Celio integration used AI assistance during development and documentation. T
 ## Credits
 
 - **Gericom** created GBARunner3, the GBA hypervisor used as the foundation for this runner. [GBARunner3](https://github.com/Gericom/GBARunner3)
+- **Gericom** also helped develop HaxxStation, which was used during development of the optional DS Download Play feature.
 - **Celio-Link** created the Celio online linking platform and server infrastructure. [Celio-Link](https://github.com/Celio-Link)
 - **Ashton** is working on direct GBA link hardware emulation.
 - **Lithium** helped with general project testing.

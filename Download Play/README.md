@@ -1,6 +1,6 @@
 # Optional DS Download Play source
 
-This folder contains the ten files supplied in **GBARunner 3 Celio 1.2.2 Download Play.zip**. It is a separate, uncompiled source for a possible way to send a Slot 2 runner to a Nintendo DS or DS Lite through DS Download Play. The standard 1.2.1 runner, Windows bridge, ESP32-S3 relay, and game settings are included unchanged in the 1.2.2 release ZIP.
+This folder contains the files supplied in **GBARunner 3 Celio 1.2.2 Download Play.zip**. It is a separate, uncompiled source for a possible way to send a Slot 2 runner to a Nintendo DS or DS Lite through DS Download Play. The standard 1.2.1 runner, Windows bridge, ESP32-S3 relay, and game settings are included unchanged in the 1.2.2 release ZIP.
 
 **There is no Download Play `.nds` or ESP32 sender firmware in this release.** This source has not been built or tested as part of 1.2.2. It does not by itself add a Download Play choice to the standard runner.
 

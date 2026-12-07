@@ -78,7 +78,7 @@ The picker appears on direct launch without a cartridge. Use the **D-Pad** to mo
 
 ### Optional DS Download Play source
 
-The `Download Play` folder contains the files from the supplied 1.2.2 Download Play ZIP, but no compiled sender, bootable Download Play runner, or ESP32 sender firmware. The supplied build scripts need source files that are not present in that ZIP. A local build requires your own GBA BIOS and a legally dumped DS Download Station Volume 1. See the [separate Download Play guide](<Download Play/README.md>); the standard setup above does not need a Download Station dump.
+The `Download Play` folder contains the files from the supplied DS Download source folder, but no compiled sender, bootable Download Play runner, or ESP32 sender firmware. The supplied build scripts need source files that are not present in that ZIP. A local build requires your own GBA BIOS and a legally dumped DS Download Station Volume 1. See the [separate Download Play guide](<Download Play/README.md>); the standard setup above does not need a Download Station dump.
 
 ## 2. Flash the ESP32-S3
 

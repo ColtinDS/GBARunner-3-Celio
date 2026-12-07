@@ -7,7 +7,12 @@ The builder creates:
 - `out/GBARunner3-Celio-Sender.nds` for a second DS with a flashcart.
 - `out/DSGBALink-Sender-ESP32-S3.bin` for an ESP32-S3 Download Play host.
 
-Neither sender is included prebuilt. The creator needs your own 16 KiB GBA BIOS and legally dumped **DS Download Station Volume 1 (USA)**. Keep those two inputs on your PC; the release does not include them. The included ESP32-S3 firmware base has its embedded assets removed, so it contains neither input.
+Neither sender is included prebuilt.
+
+## Prerequisites
+
+- Install devkitPro with the Nintendo DS development tools. The Windows builder looks for it at `C:\devkitPro`. [devkitPro Windows installer](https://github.com/devkitPro/installer/releases)
+- The creator needs your own 16 KiB GBA BIOS and legally dumped **DS Download Station Volume 1 (USA)**. Keep those two inputs on your PC; the release does not include them. The included ESP32-S3 firmware base has its embedded assets removed, so it contains neither input.
 
 ## Build on Windows
 

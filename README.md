@@ -13,6 +13,7 @@ The optional builder is in [Download Play](<Download Play/README.md>). A local b
 - You need a console that can launch homebrew from a compatible DS flashcart or TWiLight Menu++. A DS or DS Lite can also boot a physical GBA cartridge in Slot 2.
 - For Celio with the included firmware image, you need an internet-connected Windows PC, an ESP32-S3 board, and a USB cable that carries data. The repository has relay source for other Wi-Fi-capable ESP32 chips, but this ZIP includes only the ESP32-S3 image.
 - For a link session, each player needs a Celio-capable setup. For Multi Battle, use four players on the same supported Pokémon title, with Celio clients or adapters that support four seats.
+- To compile the runner from source or use the optional Download Play Creator, install devkitPro with the Nintendo DS development tools. [devkitPro Windows installer](https://github.com/devkitPro/installer/releases)
 
 In Windows, right-click the ZIP, select **Extract All**, and open the extracted folder. Keep the files inside **PC Bridge** together.
 

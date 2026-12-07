@@ -19,7 +19,7 @@ if [[ "$mode" == all ]]; then
     required+=("runner/Slot1/code/bootstrap/Makefile" "runner/Slot2/code/bootstrap/Makefile")
 fi
 for path in "${required[@]}"; do
-    [[ -e "$root/$path" ]] || { echo "Download Play source snapshot is incomplete: missing $path" >&2; exit 2; }
+    [[ -e "$root/$path" ]] || { echo "Download Play source is incomplete: missing $path" >&2; exit 2; }
 done
 
 export DEVKITPRO="${DEVKITPRO:-/opt/devkitpro}"

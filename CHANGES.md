@@ -1,8 +1,8 @@
 # GBARunner 3 Celio 1.2.2
 
 - Carried forward every file in the published 1.2.1 ZIP unchanged, including the runner, Windows PC Bridge, ESP32-S3 relay firmware, and Emerald settings. The runner file keeps its 1.2.1 name because it is the same binary.
-- Added the supplied DS Download Play source snapshot in a separate optional folder. No Download Play sender, bootable Download Play runner, or ESP32 sender firmware was compiled or hardware-tested for this release. The supplied snapshot lacks files required by its build scripts.
-- A future local sender build requires the user's own GBA BIOS and legally dumped DS Download Station Volume 1 (USA or EUR). Neither is distributed.
+- Added the supplied DS Download Play source in a separate optional folder. No Download Play sender, bootable Download Play runner, or ESP32 sender firmware was compiled or hardware-tested for this release. The supplied source lacks files required by its build scripts.
+- A local build requires the user's own GBA BIOS and legally dumped DS Download Station Volume 1 (USA or EUR). Neither is distributed.
 - Credited Shinygati for developing the ESP32 sender firmware for the Download Play work.
 - Updated the optional build scripts to list missing source paths before accepting a build. Documented that the repository's standard runner source remains a 1.2.0 baseline, while the release carries the published 1.2.1 binary.
 

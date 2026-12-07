@@ -111,7 +111,7 @@ class BuildWindow(tk.Tk):
         missing = build.missing_source_paths(TARGETS[self.target.get()])
         self.button.configure(state="disabled" if missing else "normal")
         if missing:
-            self.status.set("Source snapshot incomplete. See the missing paths below.")
+            self.status.set("Source incomplete. See the missing paths below.")
             self.append("Missing source paths for this output:\n" +
                         "".join(f"  {name}\n" for name in missing))
         else:

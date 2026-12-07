@@ -54,7 +54,7 @@ IDF_VERSION_DIR = "esp-idf-v5.5.6"
 
 
 def missing_source_paths(target="all", skip_firmware=False):
-    """Report source dependencies absent from this optional snapshot."""
+    """Report source dependencies absent from these optional files."""
     required = [
         "runner/libnds-1.8.3/Makefile",
         "runner/Celio/code/bootstrap/Makefile",
@@ -206,7 +206,7 @@ def apply_bios(template, bios_data):
 def build(bios, station, skip_firmware=False, target="all"):
     missing = missing_source_paths(target, skip_firmware)
     if missing:
-        raise FileNotFoundError("Download Play source snapshot is incomplete; missing: "
+        raise FileNotFoundError("Download Play source is incomplete; missing: "
                                 + ", ".join(missing))
     bios, station = Path(bios).resolve(strict=True), Path(station).resolve(strict=True)
     bios_data, region = check_inputs(bios, station)

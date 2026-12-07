@@ -6,7 +6,7 @@ Play Pokémon solo or use Celio for **2–4 player** link sessions on a Nintendo
 
 Version **1.2.2** carries forward the published 1.2.1 runner, Windows PC Bridge, ESP32-S3 relay firmware, and game settings unchanged. It adds a **separate, optional DS Download Play source**. That addition is not compiled, and the release contains no Download Play sender or bootable Download Play runner. The standard runner continues to launch from a flashcart or TWiLight Menu++.
 
-The optional source is in [Download Play](<Download Play/README.md>). The local sender build will require your own GBA BIOS and your own legally dumped **DS Download Station Volume 1**. The supplied snapshot is incomplete; its build scripts cannot produce a sender on their own.
+The optional source is in [Download Play](<Download Play/README.md>). A local build requires your own GBA BIOS and your own legally dumped **DS Download Station Volume 1**. The supplied source is incomplete; its build scripts cannot produce a sender on their own.
 
 ## Before you start
 
@@ -25,7 +25,7 @@ In Windows, right-click the ZIP, select **Extract All**, and open the extracted 
 | `_nds\TWiLightMenu\emulators\GBARunner3.nds` | The same runner under the name TWiLight Menu++ looks for | Root of the SD card, **only if you use TWiLight Menu++** |
 | `ESP32-S3 Firmware\` | The unchanged 1.2.1 ESP32-S3 relay image | Stays on your PC; flash it in step 2 |
 | `PC Bridge\` | The Windows bridge | Stays on your PC; run it in step 3 |
-| `Download Play\` | Optional, uncompiled source snapshot | Keep it on your PC; see its README before using it |
+| `Download Play\` | Optional, uncompiled source | Keep it on your PC; see its README before using it |
 
 ## 1. Set up the SD card
 
@@ -78,7 +78,7 @@ The picker appears on direct launch without a cartridge. Use the **D-Pad** to mo
 
 ### Optional DS Download Play source
 
-The `Download Play` folder is for future sender development on a DS or DS Lite. It contains the files from the supplied 1.2.2 Download Play ZIP, but no compiled sender, bootable Download Play runner, or ESP32 sender firmware. The supplied build scripts need source files that are not present in that ZIP. Your own GBA BIOS and a legally dumped DS Download Station Volume 1 would be required for a future local build. See the [separate Download Play guide](<Download Play/README.md>); the standard setup above does not need a Download Station dump.
+The `Download Play` folder contains the files from the supplied 1.2.2 Download Play ZIP, but no compiled sender, bootable Download Play runner, or ESP32 sender firmware. The supplied build scripts need source files that are not present in that ZIP. A local build requires your own GBA BIOS and a legally dumped DS Download Station Volume 1. See the [separate Download Play guide](<Download Play/README.md>); the standard setup above does not need a Download Station dump.
 
 ## 2. Flash the ESP32-S3
 

@@ -1,15 +1,17 @@
 # GBARunner 3 Celio
 
-**[Download GBARunner 3 Celio 1.2.1 (ZIP)](https://github.com/ColtinDS/GBARunner-3-Celio/releases/download/V1.2.1/GBARunner3.Celio1.2.1.zip)**
+**[Download GBARunner 3 Celio 1.2.2 (ZIP)](https://github.com/ColtinDS/GBARunner-3-Celio/releases/download/v1.2.2/GBARunner3.Celio1.2.2.zip)**
 
 Play Pokémon solo or use Celio for **2–4 player** link sessions on a Nintendo DS, DS Lite, DSi, 2DS, or 3DS. GBARunner 3 Celio supports all original retail revisions of Pokémon Ruby, Sapphire, Emerald, FireRed, and LeafGreen.
 
-Version **1.2.1** ships one `.nds` for Slot 2 cartridges and SD card ROMs, a Wi-Fi on/off toggle, an updated Windows PC Bridge, and an updated ESP32 relay. For Celio, use the runner, bridge, and firmware from this release together.
+Version **1.2.2** carries forward the published 1.2.1 runner, Windows PC Bridge, ESP32-S3 relay firmware, and game settings unchanged. It adds a **separate, optional DS Download Play source snapshot**. That addition is not compiled, and the release contains no Download Play sender or bootable Download Play runner. The standard runner continues to launch from a flashcart or TWiLight Menu++.
+
+The optional source is in [Download Play](<Download Play/README.md>). A future local sender build would require your own GBA BIOS and your own legally dumped **DS Download Station Volume 1**. The supplied snapshot is incomplete; its build scripts cannot produce a sender on their own.
 
 ## Before you start
 
 - You need a console that can launch homebrew from a compatible DS flashcart or TWiLight Menu++. A DS or DS Lite can also boot a physical GBA cartridge in Slot 2.
-- For Celio, you need an internet-connected Windows PC, an ESP32 board with Wi-Fi (ESP32, S2, S3, C3, C5 or C6) running the included relay firmware, and a USB cable that carries data.
+- For Celio with the included firmware image, you need an internet-connected Windows PC, an ESP32-S3 board, and a USB cable that carries data. The repository has relay source for other Wi-Fi-capable ESP32 chips, but this ZIP includes only the ESP32-S3 image.
 - For a link session, each player needs a Celio-capable setup. For Multi Battle, use four players on the same supported Pokémon title, with Celio clients or adapters that support four seats.
 
 In Windows, right-click the ZIP, select **Extract All**, and open the extracted folder. Keep the files inside **PC Bridge** together.
@@ -18,11 +20,12 @@ In Windows, right-click the ZIP, select **Extract All**, and open the extracted 
 
 | Item | What it is | Where it goes |
 | --- | --- | --- |
-| `GBARunner 3 Celio 1.2.1.nds` | The runner, for flashcarts and for opening from a menu | Anywhere on the SD card you can launch homebrew from |
+| `GBARunner 3 Celio 1.2.1.nds` | The unchanged, published 1.2.1 runner | Anywhere on the SD card you can launch homebrew from |
 | `_gba\` | Per-game settings (`configs`) | Root of the SD card, merged with any `_gba` folder already there |
 | `_nds\TWiLightMenu\emulators\GBARunner3.nds` | The same runner under the name TWiLight Menu++ looks for | Root of the SD card, **only if you use TWiLight Menu++** |
-| `ESP32 Firmware\` | Relay firmware for each ESP32 chip | Stays on your PC; flash one file in step 2 |
+| `ESP32-S3 Firmware\` | The unchanged 1.2.1 ESP32-S3 relay image | Stays on your PC; flash it in step 2 |
 | `PC Bridge\` | The Windows bridge | Stays on your PC; run it in step 3 |
+| `Download Play\` | Optional, uncompiled source snapshot | Keep it on your PC; see its README before using it |
 
 ## 1. Set up the SD card
 
@@ -73,23 +76,17 @@ These systems load games from the SD card. Leave the runner in DSi mode for acce
 
 The picker appears on direct launch without a cartridge. Use the **D-Pad** to move, **A** to open a folder or start a ROM, **B** to go up a folder, and **L/R** to page. The picker shows `.gba` and `.agb` files and remembers the folder of the last game you played.
 
-## 2. Flash the ESP32
+### Optional DS Download Play source
 
-Use the **1.2.1 ESP32 firmware** with this runner. The updated relay keeps its session state during a Wi-Fi check so replies from the PC Bridge can get through. Reflash the board if it runs an older release.
+The `Download Play` folder is for future sender development on a DS or DS Lite. It contains the files from the supplied 1.2.2 Download Play ZIP, but no compiled sender, bootable Download Play runner, or ESP32 sender firmware. The supplied build scripts need source files that are not present in that ZIP. Your own GBA BIOS and a legally dumped DS Download Station Volume 1 would be required for a future local build. See the [separate Download Play guide](<Download Play/README.md>); the standard setup above does not need a Download Station dump.
 
-Pick the file in the ZIP's **ESP32 Firmware** folder that matches your board's chip and the USB port you use:
+## 2. Flash the ESP32-S3
 
-| Your board's chip | USB port you plug in | File to flash |
-| --- | --- | --- |
-| ESP32 (original) | Its only USB port | `CELIO RELAY NDS 1.2.1 ESP32 UART.bin` |
-| ESP32-S2, S3, C3, C5 or C6 | A port labelled **UART** or **COM**, or the only port on a board with a USB-to-serial chip (CP2102, CH340, CH343 and similar) | `CELIO RELAY NDS 1.2.1 <chip> UART.bin` |
-| ESP32-S2, S3, C3, C5 or C6 | A port labelled **USB**, or the only port on a board without a USB-to-serial chip (for example ESP32-C3 SuperMini or S2 Mini) | `CELIO RELAY NDS 1.2.1 <chip> USB.bin` |
+Use the unchanged **1.2.1 ESP32-S3 relay firmware** in `ESP32-S3 Firmware/CELIO RELAY NDS 1.2.1.bin`. Reflash the board if it runs an older relay. Use the same board port for flashing and the PC Bridge. The separate Download Play source does not replace this relay firmware and includes no sender image.
 
-Use the same port for flashing and for the bridge. The chip name is printed on the metal shield or in the board's listing; if you are unsure, the Spacehuhn tool shows it after **Connect**. ESP32-H2 and ESP32-P4 have no built-in Wi-Fi and cannot run the relay. Boards from the original ESP32-S3 release keep using `ESP32-S3 UART` on the UART port.
-
-1. Close any Celio bridge or serial monitor that is open. Plug the board into your PC with a USB data cable, using the port from the table above.
+1. Close any Celio bridge or serial monitor that is open. Plug the board into your PC with a USB data cable, using the same ESP32-S3 port for flashing and for the bridge.
 2. Open Spacehuhn ESP Web Tool in desktop Chrome or Edge. Click **Connect** and select the board's USB serial port. [Spacehuhn ESP Web Tool](https://esptool.spacehuhn.com/)
-3. Choose your file from the ZIP's **ESP32 Firmware** folder. Set the address to `0x0`. If the page already shows `0x` beside the address box, type `0`. Click **Program** and wait for it to finish.
+3. Choose `CELIO RELAY NDS 1.2.1.bin` from the ZIP's **ESP32-S3 Firmware** folder. Set the address to `0x0`. If the page already shows `0x` beside the address box, type `0`. Click **Program** and wait for it to finish.
 4. Close the flasher tab so the PC bridge can use the port. If the board has not restarted, press **RESET** once.
 
 If the board does not appear or connect, see the [ESP32 README](ESP32/README.md).
@@ -134,13 +131,13 @@ The ARM7 sends the multiplayer commands over DS Wi-Fi to the ESP32, which relays
 
 ## Compatibility and test status
 
-We verified **1.2.1** on real **DSi and 3DS** hardware. A DS flashcart and TWiLight Menu++ both worked on each console.
+The unchanged **1.2.1 runner** was verified on real **DSi and 3DS** hardware. A DS flashcart and TWiLight Menu++ both worked on each console. The optional Download Play source in 1.2.2 has no compiled or hardware-tested output.
 
 For **1.2.0**, we tested Slot 2 on a DS Lite with **R4, DSpico, and DSTWO**. We also tested **TWiLight Menu++ on 3DS**. Other flashcarts may work if they can launch homebrew and provide an ARM7-compatible DLDI driver.
 
 Hardware tests of the build included in 1.1.0 passed for **2-player battles**, **4-player Multi Battle**, and **2-, 3-, and 4-player Record Mixing**. In the 3- and 4-player Record Mixing tests, everyone finished saving and a partner's Secret Base was visible after reloading.
 
-The 1.1.0 runners also passed local loopback tests with all four seats on both Slot 1 and Slot 2. The tests covered command exchange, dropped packets, and reopening the link in the same room. The table lists the English retail revisions supported by Celio in 1.2.0.
+The 1.1.0 runners also passed local loopback tests with all four seats on both Slot 1 and Slot 2. The tests covered command exchange, dropped packets, and reopening the link in the same room. The table records earlier English retail revision coverage; 1.2.1 extended support to all 47 retail language and revision combinations.
 
 | Game | Supported English GBA retail revisions |
 | --- | --- |
@@ -149,8 +146,6 @@ The 1.1.0 runners also passed local loopback tests with all four seats on both S
 | Emerald | Rev 0 |
 | FireRed | Rev 0, Rev 1 |
 | LeafGreen | Rev 0, Rev 1 |
-
-I may look into Celio support for other language versions and specific ROM hacks in the future.
 
 In earlier builds, Ruby and Sapphire rev 0, rev 1, and rev 2 passed hardware revision checks. Local boot, save-path, and relay checks also passed for Ruby rev 2, Sapphire rev 2, and Emerald rev 0. FireRed and LeafGreen passed Single Battles, Double Battles, and trades on a DS Lite with both the Slot 1 and Slot 2 builds.
 
@@ -169,4 +164,4 @@ The Celio integration used AI assistance during development and documentation. T
 - **Celio-Link** created the Celio online linking platform and server infrastructure. [Celio-Link](https://github.com/Celio-Link)
 - **Ashton** is working on direct GBA link hardware emulation.
 - **Lithium** helped with general project testing.
-- **Shinygati** is now a project collaborator and helped develop and test version 1.2.0.
+- **Shinygati** collaborated on development and testing of 1.2.0 and developed the ESP32 sender firmware for the 1.2.2 Download Play work. No sender firmware binary is included in this release.

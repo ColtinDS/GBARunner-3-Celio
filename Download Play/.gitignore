@@ -1,0 +1,30 @@
+# Build output
+/out/
+/build/
+/GBLink-DS-LinkCable-Emu-source.zip
+
+# Bundled Windows tools (tools/bundle_windows_tools.py)
+/toolchains/
+/runtime/
+
+# Python
+__pycache__/
+*.pyc
+
+# ESP-IDF output when building a firmware folder directly
+firmware/*/build/
+firmware/*/sdkconfig
+firmware/*/sdkconfig.old
+
+# Generated sender asset metadata
+firmware/sender*/main/assets.json
+
+*.log
+
+# Local input dumps and personalized sender images
+*.[nN][dD][sS]
+*.[gG][bB][aA]
+*.[sS][rR][lL]
+*.[bB][iI][nN]
+!runner/libnds-1.8.3/source/arm9/default_font.bin
+!Source/libnds-1.8.3/source/arm9/default_font.bin

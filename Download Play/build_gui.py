@@ -18,14 +18,13 @@ import build  # noqa: E402
 
 FILES = (
     ("GBA BIOS (16 KiB)", build.BIOS_SHA1, [("BIOS files", "*.bin"), ("All files", "*")]),
-    ("DS Download Station - Volume 1 (USA or EUR)",
-     (build.STATION_SHA1, build.STATION_SHA1_EUR),
+    ("DS Download Station - Volume 1 (USA)",
+     build.STATION_SHA1,
      [("Nintendo DS files", "*.nds"), ("All files", "*")]),
 )
 TARGETS = {
-    "GBARunner 3 flashcart sender (.nds)": "nds",
-    "ESP32-S3 sender (.bin)": "esp32",
-    "All senders, standalone runners and relay": "all",
+    "Both senders (.nds and ESP32-S3 .bin)": "both",
+    "Flashcart sender only (.nds)": "nds",
 }
 
 
@@ -77,7 +76,7 @@ class FileRow:
 class BuildWindow(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("GBLink-DS-LinkCable-Emu Patcher")
+        self.title("GBARunner 3 Celio Download Play Creator")
         self.geometry("820x560")
         self.minsize(700, 460)
         self.events = queue.Queue()
@@ -116,7 +115,7 @@ class BuildWindow(tk.Tk):
             messagebox.showerror("Wrong files", "Both files must match their expected SHA-1.")
             return
         bios, station = (row.path.get() for row in self.rows)
-        command = [sys.executable, "-u", str(build.ROOT / "build.py"), "--bios", bios,
+        command = [sys.executable, "-u", str(build.ROOT / "create_senders.py"), "--bios", bios,
                    "--station", station, "--target", TARGETS[self.target.get()]]
         self.button.configure(state="disabled")
         self.status.set("Building…")

@@ -1,23 +1,35 @@
-# Optional DS Download Play source
+# Optional DS Download Play Creator
 
-This folder contains source and build scripts for a proposed DS Download Play sender. It contains the files supplied in GBARunner 3 Celio Source DS Download. The 1.2.2 release has no compiled sender, bootable Download Play runner, or ESP32 sender firmware.
+This folder contains the source and Windows builder for two **optional** DS Download Play senders. The standard 1.2.1 runner, PC Bridge, ESP32-S3 relay firmware, and game settings in the 1.2.2 release are separate.
 
-## Contents and build status
+The builder creates:
 
-The folder has build scripts, an ARM9 Makefile, a BIOS placeholder assembly file, and documentation. See [BUILD.md](BUILD.md) for the file inventory.
+- `out/GBARunner3-Celio-Sender.nds` for a second DS with a flashcart.
+- `out/DSGBALink-Sender-ESP32-S3.bin` for an ESP32-S3 Download Play host.
 
-The scripts refer to files absent from this folder, including most of the runner, local libnds, sender firmware source, Tools/make_embedded_settings.py, and Tools/make_sender.py. They cannot produce a sender or runner from this folder alone. The README previously mentioned a bridge page, flash.py, tests, and license documents, which are also absent.
+Neither sender is included prebuilt. The creator needs your own 16 KiB GBA BIOS and legally dumped **DS Download Station Volume 1 (USA)**. Keep those two inputs on your PC; the release does not include them. The included ESP32-S3 firmware base has its embedded assets removed, so it contains neither input.
 
-A completed local build would require your own 16 KiB GBA BIOS dump and your own legally dumped DS Download Station Volume 1 (USA or EUR). Neither is included. Keep both files on your PC. The scripts contain SHA-1 checks for these inputs.
+## Build on Windows
 
-## Standard Celio release
+1. Extract the full release ZIP. Keep the `Download Play` folder together.
+2. Double-click `Build-Windows.cmd` and choose your BIOS and Download Station files.
+3. Leave **Both senders** selected, or choose **Flashcart sender only**, then click **Build**.
+4. Find the result in `Download Play/out`.
 
-The 1.2.2 release ZIP also includes the published 1.2.1 runner, Windows PC Bridge, ESP32-S3 relay image, and game settings. Use the [main guide](../README.md) for that setup. Source/Runner in the GitHub repository is an earlier 1.2.0 source baseline and does not reproduce the 1.2.1 runner binary.
+The builder uses Python and the existing `C:\devkitPro` installation. It compiles the runner locally, fills its BIOS slot, and creates the flashcart sender from your Download Station dump. The ESP32-S3 option fills the empty asset block in the included firmware base and checks the resulting image checksum and hash. It does not need ESP-IDF. On first use, the HaxxStation patcher retrieves a pinned copy of Gericom's published source and checks its SHA-1 before using it; the build itself stays on your PC.
+
+If you prefer the command line, run `create_senders.py --bios PATH --station PATH --target both` from this folder. Use `--target nds` for the flashcart sender alone.
+
+## Test status
+
+Both senders built from a clean local copy, and the ESP32-S3 image passed structural validation. The user confirmed that an earlier candidate from this source appeared in DS Download Play. Newly generated outputs have not been hardware tested. Download Play transfer, runner boot, and save behavior remain unverified. The runner source starts from an earlier 1.2.0 baseline and is not proven to reproduce the published 1.2.1 runner.
+
+Generated sender files contain or derive from your BIOS and Download Station dump. Keep `out` private. See [BUILD.md](BUILD.md) for the source layout and build details.
 
 ## Credits
 
-**Gericom** created GBARunner3, the GBA hypervisor used as the foundation for this runner. [GBARunner3](https://github.com/Gericom/GBARunner3)
+- **Gericom** created GBARunner3 and HaxxStation, used by the Download Play sender.
+- **shutterbug2000** and **Apache Thunder** contributed to HaxxStation.
+- **Shinygati** developed the ESP32 sender firmware used as the base for the 1.2.2 Download Play work.
 
-**Gericom** also helped develop HaxxStation, which was used during development of the optional DS Download Play feature.
-
-**Shinygati** developed the ESP32 sender firmware for the 1.2.2 Download Play work. The firmware source and compiled sender image are not included in this release. See the main [credits](../README.md#credits) for the existing Celio project contributors.
+See the [main credits](../README.md#credits) for the rest of the project.

@@ -1,0 +1,12 @@
+# ESP-IDF build output
+build/
+sdkconfig
+sdkconfig.old
+
+# Generated from your own Download Station dump and a GBARunner3 build.
+# These contain Nintendo and GBARunner3 binaries; do not commit them.
+main/assets.bin
+main/assets.json
+
+# Serial monitor logs
+*.log

@@ -1,0 +1,340 @@
+// DSPlayGBA ESP32-S3 sender: hosts DS Download Play over raw 802.11 frames
+// and distributes a HaxxStation Download Station build carrying GBARunner3.
+// Radio setup and frame I/O live here; the protocol is in download_play.c.
+#include <stdatomic.h>
+#include <stdio.h>
+#include <string.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "freertos/task.h"
+#include "esp_event.h"
+#include "esp_idf_version.h"
+#include "esp_log.h"
+#include "esp_mac.h"
+#include "esp_netif.h"
+#include "esp_random.h"
+#include "esp_system.h"
+#include "esp_timer.h"
+#include "esp_wifi.h"
+#include "esp_wifi_types.h"
+#include "nvs_flash.h"
+#include "download_play.h"
+
+#if ESP_IDF_VERSION != ESP_IDF_VERSION_VAL(5, 5, 6)
+#error "The DS raw frame driver adapter is pinned to ESP-IDF 5.5.6"
+#endif
+
+extern const uint8_t assets_start[] asm("_binary_assets_bin_start");
+extern const uint8_t assets_end[] asm("_binary_assets_bin_end");
+static const char *TAG = "dsplaygba";
+static uint8_t host_mac[6];
+static uint8_t client_mac[6];
+static QueueHandle_t messages;
+static QueueHandle_t connection_events;
+static atomic_uint command_sequence;
+static atomic_bool command_pending;
+static atomic_uint tx_failures, rx_drops, replies;
+static atomic_uint beacon_failures;
+static const char *state_name(int state)
+{
+    static const char *names[] = {"waiting", "username", "signature", "signature-wait",
+        "client-download", "client-boot", "menu-request", "menu-length", "menu-data",
+        "selection", "game-length", "game-data", "complete"};
+    return state >= 0 && state < sizeof(names) / sizeof(names[0]) ? names[state] : "unknown";
+}
+
+typedef struct {
+    uint16_t length;
+    uint8_t type;
+    uint8_t bytes[600];
+} radio_message_t;
+typedef struct {
+    uint8_t type, aid;
+    uint16_t reason;
+    uint8_t mac[6];
+} connection_event_t;
+
+static uint16_t read16(const uint8_t *p) { return p[0] | ((uint16_t)p[1] << 8); }
+static uint32_t read32(const uint8_t *p)
+{
+    return read16(p) | ((uint32_t)read16(p + 2) << 16);
+}
+
+// The stock driver rejects the DS CF-Poll/CF-Ack subtypes. A build-local weak
+// copy of its validator allows this narrowly scoped replacement to resolve.
+// Retain interface, length, address and frame-type checks for our own host.
+int ieee80211_raw_frame_sanity_check(int interface, const void *buffer, int length,
+                                     bool system_sequence)
+{
+    if (interface != WIFI_IF_AP || !buffer || length < 24 || length > 600)
+        return ESP_ERR_INVALID_ARG;
+    const uint8_t *p = buffer;
+    uint16_t control = read16(p);
+    if (control == 0x0080) {
+        static const uint8_t broadcast[6] = {255,255,255,255,255,255};
+        if (memcmp(p + 4, broadcast, 6) || memcmp(p + 10, host_mac, 6) ||
+            memcmp(p + 16, host_mac, 6) || system_sequence)
+            return ESP_ERR_INVALID_ARG;
+        return ESP_OK;
+    }
+    if ((control != 0x0228 && control != 0x0218) ||
+        memcmp(p + 10, host_mac, 6) || memcmp(p + 16, host_mac, 6) ||
+        (control == 0x0228 ? memcmp(p + 4, "\x03\x09\xBF\x00\x00\x00", 6) :
+         memcmp(p + 4, "\x03\x09\xBF\x00\x00\x03", 6)))
+        return ESP_ERR_NOT_SUPPORTED;
+    if (system_sequence)
+        return ESP_ERR_INVALID_ARG;
+    return ESP_OK;
+}
+
+// Replaces ESP-IDF 5.5.6's internal mac_tx_set_duration (see
+// prepare-driver.py). It requests the 512 us Duration a DS host uses for MP
+// CMD frames and otherwise behaves like the original. The radio still sends
+// Duration 0 on air for these multicast frames; the DS accepts that.
+int dlp_tx_set_duration(void *tx)
+{
+    uintptr_t packet = *(uintptr_t *)tx;
+    uintptr_t buffer = *(uintptr_t *)(packet + 4);
+    uintptr_t flags = *(uintptr_t *)(packet + 44);
+    uint8_t *frame = (uint8_t *)(*(uintptr_t *)(buffer + 4) +
+                                ((*(uint32_t *)flags & (1u << 18)) ? 8 : 0));
+    uint16_t duration = read16(frame + 2);
+    if (read16(frame) == 0x0228 &&
+        !memcmp(frame + 4, "\x03\x09\xBF\x00\x00\x00", 6) &&
+        !memcmp(frame + 10, host_mac, 6)) {
+        duration = 512;
+        frame[2] = 0;
+        frame[3] = 2;
+    }
+    uintptr_t reg = 0x60034318u - 76u * ((uint8_t *)tx)[4];
+    *(volatile uint32_t *)reg = (uint32_t)duration | ((uint32_t)duration << 16);
+    return 0;
+}
+
+static bool transmit(const uint8_t *frame, size_t length)
+{
+    if (length < 24) return false;
+    if (read16(frame) == 0x0080) {
+        // DS hosts omit the public SSID tag and use capability 0x0021. Send
+        // that layout directly; SoftAP still handles authentication/association.
+        for (size_t offset = 36; offset + 2 <= length;) {
+            size_t size = (size_t)frame[offset + 1] + 2;
+            if (size > length - offset) return false;
+            if (frame[offset] == 0xDD) {
+                esp_err_t result = esp_wifi_80211_tx(WIFI_IF_AP, frame, length, false);
+                if (result != ESP_OK) {
+                    atomic_fetch_add(&tx_failures, 1);
+                    unsigned errors = atomic_fetch_add(&beacon_failures, 1);
+                    if (!errors) ESP_LOGE(TAG, "Raw Nintendo beacon TX failed: %s (0x%x)",
+                                         esp_err_to_name(result), result);
+                }
+                return result == ESP_OK;
+            }
+            offset += size;
+        }
+        return false;
+    }
+    atomic_store(&command_sequence, read16(frame + 22) >> 4);
+    atomic_store(&command_pending, true);
+    esp_err_t result = esp_wifi_80211_tx(WIFI_IF_AP, frame, length, false);
+    if (result != ESP_OK) {
+        atomic_store(&command_pending, false);
+        atomic_fetch_add(&tx_failures, 1);
+    }
+    return result == ESP_OK;
+}
+
+static void receive(void *buffer, wifi_promiscuous_pkt_type_t type)
+{
+    if (type == WIFI_PKT_MGMT) {
+        const wifi_promiscuous_pkt_t *packet = buffer;
+        if (packet->rx_ctrl.rx_state || packet->rx_ctrl.sig_len < 28) return;
+        unsigned subtype = packet->payload[0] & 0xFC;
+        if (subtype == 0xB0 || subtype == 0 || subtype == 0x20 ||
+            subtype == 0xA0 || subtype == 0xC0) {
+            radio_message_t message = {.type = 3};
+            size_t length = packet->rx_ctrl.sig_len - 4;
+            if (length > sizeof(message.bytes)) length = sizeof(message.bytes);
+            message.length = length;
+            memcpy(message.bytes, packet->payload, length);
+            if (xQueueSend(messages, &message, 0) != pdTRUE)
+                atomic_fetch_add(&rx_drops, 1);
+        }
+        return;
+    }
+    if (type != WIFI_PKT_DATA) return;
+    const wifi_promiscuous_pkt_t *packet = buffer;
+    if (packet->rx_ctrl.rx_state || packet->rx_ctrl.sig_len < 28) return;
+    size_t length = packet->rx_ctrl.sig_len - 4;
+    const uint8_t *frame = packet->payload;
+    uint16_t control = read16(frame) & 0x03FC;
+    if (control != 0x0118 && control != 0x0158)
+        return;
+    if (memcmp(frame + 4, host_mac, 6) ||
+        memcmp(frame + 16, "\x03\x09\xBF\x00\x00\x10", 6))
+        return;
+    // Every MP reply is answered with the host's MP ACK frame.
+    uint8_t ack[28];
+    size_t ack_length = dlp_command_ack(ack, sizeof(ack), host_mac, frame + 10,
+                                       atomic_load(&command_sequence));
+    if (esp_wifi_80211_tx(WIFI_IF_AP, ack, ack_length, false) != ESP_OK)
+        atomic_fetch_add(&tx_failures, 1);
+    if (!atomic_exchange(&command_pending, false)) return;
+    atomic_fetch_add(&replies, 1);
+    if (length > sizeof(((radio_message_t *)0)->bytes)) return;
+    radio_message_t message = {.length = length, .type = 0};
+    memcpy(message.bytes, frame, length);
+    if (xQueueSend(messages, &message, 0) != pdTRUE) atomic_fetch_add(&rx_drops, 1);
+}
+
+static void event(void *arg, esp_event_base_t base, int32_t id, void *data)
+{
+    // The event task has its own small stack and holds an event-loop mutex.
+    // Queue only compact metadata; all logging and Wi-Fi calls run in app_main.
+    connection_event_t message = {0};
+    if (id == WIFI_EVENT_AP_START) {
+        message.type = 3;
+    } else if (id == WIFI_EVENT_AP_STOP) {
+        message.type = 4;
+    } else if (id == WIFI_EVENT_AP_STACONNECTED) {
+        const wifi_event_ap_staconnected_t *connected = data;
+        message.type = 1;
+        message.aid = connected->aid;
+        memcpy(message.mac, connected->mac, 6);
+    } else if (id == WIFI_EVENT_AP_STADISCONNECTED) {
+        const wifi_event_ap_stadisconnected_t *disconnected = data;
+        message.type = 2;
+        message.reason = disconnected->reason;
+        memcpy(message.mac, disconnected->mac, 6);
+    } else return;
+    if (xQueueSend(connection_events, &message, 0) != pdTRUE)
+        atomic_fetch_add(&rx_drops, 1);
+    (void)arg; (void)base;
+}
+
+static bool load_assets(dlp_assets_t *assets)
+{
+    size_t length = assets_end - assets_start;
+    if (length < 48 || memcmp(assets_start, "DSGBA001", 8)) return false;
+    const uint8_t *data[5];
+    size_t sizes[5];
+    for (unsigned i = 0; i < 5; ++i) {
+        uint32_t offset = read32(assets_start + 8 + i * 8);
+        uint32_t size = read32(assets_start + 12 + i * 8);
+        if (offset < 48 || offset > length || size > length - offset) return false;
+        data[i] = assets_start + offset;
+        sizes[i] = size;
+    }
+    if (sizes[3] != 512 || sizes[4] != 32) return false;
+    *assets = (dlp_assets_t){
+        .station = data[0], .station_length = sizes[0],
+        .menu = data[1], .menu_length = sizes[1],
+        .game = data[2], .game_length = sizes[2],
+        .icon = data[3], .palette = data[4],
+    };
+    return true;
+}
+
+void app_main(void)
+{
+    ESP_LOGI(TAG, "DSPlayGBA ESP32-S3 sender; IDF=%s reset_reason=%d",
+             esp_get_idf_version(), esp_reset_reason());
+    esp_err_t nvs_result = nvs_flash_init();
+    if (nvs_result == ESP_ERR_NVS_NO_FREE_PAGES || nvs_result == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_LOGW(TAG, "Reinitializing incompatible NVS partition: %s", esp_err_to_name(nvs_result));
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        nvs_result = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(nvs_result);
+    ESP_LOGI(TAG, "NVS ready; initializing network and Wi-Fi");
+    ESP_ERROR_CHECK(esp_netif_init());
+    ESP_ERROR_CHECK(esp_event_loop_create_default());
+    esp_netif_create_default_wifi_ap();
+    wifi_init_config_t init = WIFI_INIT_CONFIG_DEFAULT();
+    ESP_ERROR_CHECK(esp_wifi_init(&init));
+    ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
+    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
+    ESP_ERROR_CHECK(esp_wifi_get_mac(WIFI_IF_AP, host_mac));
+    messages = xQueueCreate(16, sizeof(radio_message_t));
+    connection_events = xQueueCreate(16, sizeof(connection_event_t));
+    if (!messages || !connection_events) {
+        ESP_LOGE(TAG, "Cannot allocate radio queue");
+        return;
+    }
+    dlp_assets_t assets;
+    uint16_t stream = (uint16_t)esp_random();
+    if (!load_assets(&assets) || !dlp_init(&assets, host_mac, stream, transmit)) {
+        ESP_LOGE(TAG, "Invalid embedded distribution assets");
+        return;
+    }
+    ESP_LOGI(TAG, "Assets OK: client=%u menu=%u GBARunner3=%u bytes; host=" MACSTR " stream=%04x",
+             (unsigned)assets.station_length, (unsigned)assets.menu_length,
+             (unsigned)assets.game_length, MAC2STR(host_mac), stream);
+    wifi_config_t config = {0};
+    config.ap.ssid[0] = 0x20;
+    config.ap.ssid[1] = 0x01;
+    config.ap.ssid[2] = 0x40;
+    config.ap.ssid[4] = stream;
+    config.ap.ssid[5] = stream >> 8;
+    config.ap.ssid_len = 32;
+    config.ap.ssid_hidden = 1;
+    config.ap.channel = 7;
+    config.ap.authmode = WIFI_AUTH_OPEN;
+    config.ap.max_connection = 1;
+    config.ap.beacon_interval = 60000;
+    ESP_ERROR_CHECK(esp_wifi_set_protocol(WIFI_IF_AP, WIFI_PROTOCOL_11B));
+    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &config));
+    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, event, NULL));
+    ESP_LOGI(TAG, "Starting Wi-Fi AP");
+    ESP_ERROR_CHECK(esp_wifi_start());
+    ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
+    ESP_ERROR_CHECK(esp_wifi_config_80211_tx_rate(WIFI_IF_AP, WIFI_PHY_RATE_2M_S));
+    wifi_promiscuous_filter_t filter = {
+        .filter_mask = WIFI_PROMIS_FILTER_MASK_DATA | WIFI_PROMIS_FILTER_MASK_MGMT};
+    ESP_ERROR_CHECK(esp_wifi_set_promiscuous_filter(&filter));
+    ESP_ERROR_CHECK(esp_wifi_set_promiscuous_rx_cb(receive));
+    ESP_ERROR_CHECK(esp_wifi_set_promiscuous(true));
+    ESP_LOGI(TAG, "Radio ready: channel 7, 2 Mbps short-preamble raw TX");
+    ESP_LOGI(TAG, "Open DS Download Play, then select HaxxStation and GBARunner3");
+    int previous_state = -1;
+    int64_t report_at = 0;
+    for (;;) {
+        connection_event_t connection;
+        while (xQueueReceive(connection_events, &connection, 0) == pdTRUE) {
+            uint64_t now = esp_timer_get_time();
+            if (connection.type == 1) {
+                ESP_LOGI(TAG, "Station associated: " MACSTR " aid=%u", MAC2STR(connection.mac), connection.aid);
+                if (connection.aid != 1) esp_wifi_deauth_sta(connection.aid);
+                else {
+                    memcpy(client_mac, connection.mac, 6);
+                    dlp_associate(connection.mac, now);
+                }
+            } else if (connection.type == 2) {
+                ESP_LOGW(TAG, "Station disconnected: " MACSTR " reason=%u",
+                    MAC2STR(connection.mac), connection.reason);
+                dlp_disconnect(connection.mac, now);
+            } else if (connection.type == 3) {
+                ESP_LOGI(TAG, "AP started: channel=7, 802.11b; native beacon=60 s, raw DS beacon=200 ms");
+            } else if (connection.type == 4) ESP_LOGW(TAG, "AP stopped");
+        }
+        radio_message_t message;
+        while (xQueueReceive(messages, &message, 0) == pdTRUE) {
+            uint64_t now = esp_timer_get_time();
+            if (message.type == 3) {
+                if (((message.bytes[0] & 0xFC) == 0xA0 || (message.bytes[0] & 0xFC) == 0xC0) && message.length >= 26)
+                    ESP_LOGW(TAG, "Disconnect reason=%u", read16(message.bytes + 24));
+            }
+            else dlp_receive(message.bytes, message.length, now);
+        }
+        uint64_t now = esp_timer_get_time();
+        dlp_tick(now);
+        if ((int)dlp_state() != previous_state || now >= report_at) {
+            previous_state = dlp_state();
+            ESP_LOGI(TAG, "state=%d(%s) position=%lu replies=%u tx_errors=%u rx_drops=%u heap=%lu",
+                     previous_state, state_name(previous_state), (unsigned long)dlp_position(), atomic_load(&replies),
+                     atomic_load(&tx_failures), atomic_load(&rx_drops), (unsigned long)esp_get_free_heap_size());
+            report_at = now + 2000000;
+        }
+        vTaskDelay(pdMS_TO_TICKS(1));
+    }
+}

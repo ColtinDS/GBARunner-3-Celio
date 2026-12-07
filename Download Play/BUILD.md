@@ -1,18 +1,7 @@
-# Download Play source inventory
+# Download Play build and source layout
 
-The supplied folder contains these ten files:
+`Build-Windows.cmd` opens the local builder. `build_gui.py` checks the selected inputs, and `create_senders.py` builds the two outputs. `build.py` and `Tools/build_runners.sh` compile the runner with the project-local `runner/libnds-1.8.3` and settings from `runner/Celio/configs`. `Tools/make_sender.py` patches the user's Download Station dump with the built runner. `firmware/sender/prepare_assets.py` packs the sender's Download Play files, and `Tools/patch_esp32_sender.py` places them into the included sanitized ESP32-S3 firmware base.
 
-- .gitignore
-- Build-Windows.cmd
-- build.py
-- build_gui.py
-- Tools/build_runners.sh
-- Tools/make_game_settings.py
-- runner/Celio/code/core/arm9/Makefile
-- runner/Celio/code/core/arm9/source/Slot2Bios.s
-- README.md
-- BUILD.md
+The builder does not contain a BIOS, Download Station dump, or compiled sender. `firmware/base/Sanitized-DSGBALink-Sender-Base.bin` retains the verified firmware program but has its embedded asset payload cleared. The patcher checks its hash before use. With the same generated assets, this clean base produces a byte-identical `.bin` to the original verified base. The `firmware/sender` tree also contains the sender firmware source, but this builder patches the included base rather than compiling that source with ESP-IDF.
 
-The supplied scripts refer to absent files, including most of the runner, local libnds, sender firmware source, Tools/make_embedded_settings.py, and Tools/make_sender.py. Build-Windows.cmd and build.py cannot create a sender from these files alone. No Download Play sender, runner, or ESP32 sender image was compiled for 1.2.2.
-
-The packaged 1.2.1 runner and Celio components are unchanged. The repository's Source/Runner is a 1.2.0 baseline. See the [main guide](../README.md) and the [repository build notes](https://github.com/ColtinDS/GBARunner-3-Celio/blob/main/BUILD.md).
+The clean local build produced an `.nds` and `.bin`. The user confirmed DS Download Play discovery with an earlier candidate from the same source. Transfer and runner boot have not been confirmed. The runner source is an earlier 1.2.0 baseline, not a demonstrated source match for the published 1.2.1 binary. The standard release files remain separate from this optional creator.

@@ -66,10 +66,7 @@ def intern(pool, lists, values):
     return lists[key]
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--target", type=Path, default=TARGET)
-    args = parser.parse_args()
+def generate(target):
     configs = load_configs()
     pool, entries, lists = [], [], {}
     for name in sorted(configs):
@@ -168,8 +165,15 @@ def main():
         "    }",
         "}",
     ]
-    args.target.write_text("\n".join(out) + "\n")
-    print(f"Generated {args.target.name}: {len(entries)} configs, {len(pool)} addresses")
+    target.write_text("\n".join(out) + "\n")
+    print(f"Generated {target.name}: {len(entries)} configs, {len(pool)} addresses")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--target", type=Path, default=TARGET)
+    args = parser.parse_args()
+    generate(args.target)
 
 
 if __name__ == "__main__":

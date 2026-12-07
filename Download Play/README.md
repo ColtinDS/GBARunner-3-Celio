@@ -8,7 +8,7 @@ This folder contains the ten files supplied in **GBARunner 3 Celio 1.2.2 Downloa
 
 The sender design requires your own **16 KiB GBA BIOS dump** and your own **legally dumped DS Download Station Volume 1** (USA or EUR). Neither file is provided, and you should keep both local. The scripts check their SHA-1 hashes before using them. They do not download, create, or supply either file.
 
-The supplied scripts also refer to files that were not in the ZIP, including the full `runner/Celio` tree, a project-local `libnds-1.8.3`, `Tools/make_embedded_settings.py`, `Tools/make_sender.py`, and `firmware/sender`. As supplied, **Build-Windows.cmd and build.py cannot produce a sender**. The two files under `runner/Celio` are an ARM9 Makefile and a BIOS placeholder assembly file, not a complete runner. `Tools/make_game_settings.py` generates settings from a full source tree that is also absent. The build scripts now check for those missing paths first; the Windows build window disables Build and lists what is missing.
+Download Play is included as optional source only. This release has no compiled Download Play sender or runner, and the included files are not sufficient to build one.
 
 This folder is kept separate so the released Celio runner and its rebuild path do not depend on Download Play implementation. See [BUILD.md](BUILD.md) for the source inventory. The standard runner source in `../Source/Runner` is an earlier 1.2.0 baseline; it is not the source of the unchanged 1.2.1 release binary.
 

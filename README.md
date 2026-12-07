@@ -168,4 +168,4 @@ The Celio integration used AI assistance during development and documentation. T
 - **Celio-Link** created the Celio online linking platform and server infrastructure. [Celio-Link](https://github.com/Celio-Link)
 - **Ashton** is working on direct GBA link hardware emulation.
 - **Lithium** helped with general project testing.
-- **Shinygati** collaborated on development and testing of 1.2.0 and developed the ESP32 sender firmware for the 1.2.2 Download Play work. No sender firmware binary is included in this release.
+- **Shinygati** collaborated on development and testing of 1.2.0/1.2.1 and developed the ESP32 sender firmware for the 1.2.2 Download Play work. No sender firmware binary is included in this release.

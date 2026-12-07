@@ -53,26 +53,6 @@ BUNDLED = ROOT / "toolchains"
 IDF_VERSION_DIR = "esp-idf-v5.5.6"
 
 
-def missing_source_paths(target="all", skip_firmware=False):
-    """Report source dependencies absent from these optional files."""
-    required = [
-        "runner/libnds-1.8.3/Makefile",
-        "runner/Celio/code/bootstrap/Makefile",
-        "runner/Celio/configs",
-        "Tools/make_embedded_settings.py",
-        "Tools/make_sender.py",
-    ]
-    if target == "all":
-        required.extend(("runner/Slot1/code/bootstrap/Makefile",
-                         "runner/Slot2/code/bootstrap/Makefile",
-                         "runner/Slot2/configs"))
-    if target != "nds" and not skip_firmware:
-        required.append("firmware/sender/CMakeLists.txt")
-        if target == "all":
-            required.append("firmware/relay/CMakeLists.txt")
-    return [name for name in required if not (ROOT / name).exists()]
-
-
 def run(command, cwd=ROOT, env=None):
     print(">", " ".join(str(part) for part in command), flush=True)
     subprocess.run([str(part) for part in command], cwd=cwd, env=env, check=True)
@@ -204,10 +184,6 @@ def apply_bios(template, bios_data):
 
 
 def build(bios, station, skip_firmware=False, target="all"):
-    missing = missing_source_paths(target, skip_firmware)
-    if missing:
-        raise FileNotFoundError("Download Play source is incomplete; missing: "
-                                + ", ".join(missing))
     bios, station = Path(bios).resolve(strict=True), Path(station).resolve(strict=True)
     bios_data, region = check_inputs(bios, station)
     include_standalone = target == "all"

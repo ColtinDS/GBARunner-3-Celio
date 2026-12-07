@@ -38,8 +38,6 @@ def address(value):
 
 
 def load_configs():
-    if not CONFIGS.is_dir():
-        raise FileNotFoundError(f"Missing game settings source: {CONFIGS}")
     configs = {}
     for folder in (CONFIGS,):
         for path in sorted(folder.glob("*.json")):
@@ -54,8 +52,6 @@ def load_configs():
                 if unknown:
                     raise ValueError(f"{path.name}: unsupported keys {sorted(unknown)}")
             configs[path.stem] = data
-    if not configs:
-        raise ValueError(f"No game settings found in {CONFIGS}")
     return configs
 
 

@@ -14,14 +14,6 @@ out="${1:?Pass the output directory}"
 mode="${2:?Pass all or sender}"
 [[ "$mode" == all || "$mode" == sender ]] || { echo "Expected all or sender" >&2; exit 2; }
 
-required=("runner/libnds-1.8.3/Makefile" "runner/Celio/code/bootstrap/Makefile")
-if [[ "$mode" == all ]]; then
-    required+=("runner/Slot1/code/bootstrap/Makefile" "runner/Slot2/code/bootstrap/Makefile")
-fi
-for path in "${required[@]}"; do
-    [[ -e "$root/$path" ]] || { echo "Download Play source is incomplete: missing $path" >&2; exit 2; }
-done
-
 export DEVKITPRO="${DEVKITPRO:-/opt/devkitpro}"
 export DEVKITARM="${DEVKITARM:-$DEVKITPRO/devkitARM}"
 export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"

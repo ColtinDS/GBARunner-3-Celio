@@ -13,7 +13,7 @@ Download Play uses a [local builder](<Download Play/README.md>) for your board a
 - You need a console that can launch homebrew from a compatible DS flashcart or TWiLight Menu++. A DS or DS Lite can also boot a physical GBA cartridge in Slot 2.
 - For Celio, you need an internet-connected Windows PC, an ESP32-S3 or original ESP-32S board, and a USB data cable. Choose the relay image for your board.
 - For a link session, each player needs a Celio-capable setup. For Multi Battle, use four players on the same supported Pokémon title, with Celio clients or adapters that support four seats.
-- Both optional Download Play builders need Python installed on your Windows PC. If you do not have it, get [Python 3.11.9](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Then open your model's `Build-Windows.cmd`; the builder uses Python for you. The included runner and relay firmware are already built.
+- Before using either Download Play builder, install [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) (Windows installer, 64-bit) and [devkitPro with Nintendo DS development tools](https://github.com/devkitPro/installer/releases) on your PC. Install devkitPro at `C:\devkitPro`. Then select your files and click **Build**; you do not need to open either tool yourself. The ready-to-use runner and relay firmware do not use these builders.
 
 In Windows, right-click the ZIP, select **Extract All**, and open the extracted folder. Keep the files inside **PC Bridge** together.
 
@@ -79,7 +79,7 @@ The picker appears on direct launch without a cartridge. Use the **D-Pad** to mo
 
 ### Optional DS Download Play
 
-The `Download Play` folder has an ESP32-S3 builder and an ESP-32S builder. Extract the ZIP for your model, provide your own GBA BIOS and legally dumped USA DS Download Station Volume 1, and follow the included builder README. Flash the generated sender `.bin` with the [ESP Web Tool](https://esptool.spacehuhn.com/). The generated sender firmware and the Celio relay are separate; use two boards or reflash one board after the download. See the [Download Play guide](<Download Play/README.md>).
+The `Download Play` folder has an ESP32-S3 builder and an ESP-32S builder. Extract the ZIP for your model, provide your own GBA BIOS and legally dumped USA DS Download Station Volume 1, and follow the included builder README. Flash the generated sender `.bin` with the [ESP Web Tool](https://esptool.spacehuhn.com/). The sender firmware and Celio relay are separate; use two boards or reflash one board after the download. See the [Download Play guide](<Download Play/README.md>).
 
 ## 2. Flash the Celio relay
 

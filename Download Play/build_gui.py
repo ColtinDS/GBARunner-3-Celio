@@ -22,6 +22,12 @@ FILES = (
      build.STATION_SHA1,
      [("Nintendo DS files", "*.nds"), ("All files", "*")]),
 )
+TARGETS = {
+    "Both senders (.nds and ESP32-S3 .bin)": "both",
+    "Flashcart sender only (.nds)": "nds",
+}
+
+
 class FileRow:
     """A file picker with the expected and the actual SHA-1."""
 
@@ -81,7 +87,10 @@ class BuildWindow(tk.Tk):
         ttk.Label(main, text="Choose your own GBA BIOS and DS Download Station dump. "
                              "Both files are processed locally.").pack(anchor="w", pady=(4, 14))
         self.rows = [FileRow(main, *spec) for spec in FILES]
-        ttk.Label(main, text="Output: out/DSGBALink-Sender-ESP32-S3.bin").pack(anchor="w")
+        ttk.Label(main, text="Output").pack(anchor="w")
+        self.target = ttk.Combobox(main, values=list(TARGETS), state="readonly", width=46)
+        self.target.current(0)
+        self.target.pack(anchor="w", pady=(3, 0))
         self.button = ttk.Button(main, text="Build", command=self.start)
         self.button.pack(anchor="w", pady=(8, 10))
         self.status = tk.StringVar(value="Choose your two files.")
@@ -107,7 +116,7 @@ class BuildWindow(tk.Tk):
             return
         bios, station = (row.path.get() for row in self.rows)
         command = [sys.executable, "-u", str(build.ROOT / "create_senders.py"), "--bios", bios,
-                   "--station", station]
+                   "--station", station, "--target", TARGETS[self.target.get()]]
         self.button.configure(state="disabled")
         self.status.set("Building…")
         threading.Thread(target=self.work, args=(command,), daemon=True).start()

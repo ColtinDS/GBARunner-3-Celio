@@ -1,79 +1,38 @@
-"""Build ESP32-S3 Download Play firmware from the user's two local files.
-
-The DS sender and packed assets are temporary. Only the finished ESP32-S3
-firmware is copied to out after every build step succeeds.
-"""
+"""Create local DS Download Play senders from the user's own dumps."""
 
 import argparse
-import hashlib
-import shutil
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 import build
 
 
 ROOT = Path(__file__).resolve().parent
-BASE = ROOT / "firmware/base/Sanitized-DSGBALink-Sender-Base.bin"
-TEMPLATE = ROOT / "runner/template/GBARunner3-Celio-DownloadPlay-template.nds"
-TEMPLATE_SHA256 = "a1cfa4ed4eb04414f192644f0c0a51959337ca83a3053ec73a2f82f2286147b7"
-OUTPUT = ROOT / "out/DSGBALink-Sender-ESP32-S3.bin"
-REFERENCE_SHA256 = "c58e7a4d8810d58875ee01f8b6991f040568dfff518ac6b1fa23a0de22d3c35f"
+BASE_FIRMWARE = ROOT / "firmware/base/Sanitized-DSGBALink-Sender-Base.bin"
+SENDER = ROOT / "out/GBARunner3-Celio-Sender.nds"
+ASSETS = ROOT / "firmware/sender/main/assets.bin"
+ESP_SENDER = ROOT / "out/DSGBALink-Sender-ESP32-S3.bin"
 
 
-def create(bios: Path, station: Path) -> Path:
-    bios = bios.resolve(strict=True)
-    station = station.resolve(strict=True)
-    bios_data, region = build.check_inputs(bios, station)
-    if region != "USA":
-        raise ValueError("This ESP32-S3 builder requires DS Download Station Vol. 1 (USA).")
-
-    with tempfile.TemporaryDirectory(prefix="esp32s3-sender-") as directory:
-        work = Path(directory)
-        template = TEMPLATE.read_bytes()
-        if hashlib.sha256(template).hexdigest() != TEMPLATE_SHA256:
-            raise ValueError("The included Download Play runner template has changed.")
-        runner = work / "GBARunner3-Celio-DownloadPlay.nds"
-        runner.write_bytes(build.apply_bios(template, bios_data))
-        sender = work / "GBARunner3-Celio-Sender.nds"
-        assets = work / "assets.bin"
-        staged = work / OUTPUT.name
-        subprocess.run([sys.executable, ROOT / "Tools/make_sender.py",
-                        station, runner, sender], check=True)
-        subprocess.run([sys.executable, ROOT / "firmware/sender/prepare_assets.py",
-                        sender, "--output", assets], check=True)
-        subprocess.run([sys.executable, ROOT / "Tools/patch_esp32_sender.py",
-                        "--base", BASE, "--assets", assets,
-                        "--output", staged], check=True)
-        digest = hashlib.sha256(staged.read_bytes()).hexdigest()
-        if digest != REFERENCE_SHA256:
-            raise RuntimeError(
-                f"Output differs from the known-working S3 image: {digest}. "
-                "The previous out/DSGBALink-Sender-ESP32-S3.bin, if any, was not replaced.")
-        # A failed build must not replace an earlier successful output.
-        OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-        pending = OUTPUT.with_suffix(".new.bin")
-        shutil.copy2(staged, pending)
-        pending.replace(OUTPUT)
-    print(f"Build complete: {OUTPUT} (verified SHA-256 {REFERENCE_SHA256})")
-    return OUTPUT
-
-
-def main() -> None:
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--bios", type=Path, required=True, help="your 16 KiB GBA BIOS")
-    parser.add_argument("--station", type=Path, required=True,
-                        help="your DS Download Station Vol. 1 (USA) .nds")
+    parser.add_argument("--bios", required=True, type=Path)
+    parser.add_argument("--station", required=True, type=Path)
+    parser.add_argument("--target", choices=("nds", "both"), default="both")
     args = parser.parse_args()
-    try:
-        create(args.bios, args.station)
-    except subprocess.CalledProcessError as error:
-        parser.exit(1, f"Build failed in a required step (exit {error.returncode}). "
-                       "See the message above.\n")
-    except (OSError, ValueError, RuntimeError) as error:
-        parser.exit(1, f"Build failed: {error}\n")
+
+    if build.sha1(args.station) != build.STATION_SHA1:
+        parser.error("This creator currently supports the USA Download Station Volume 1 dump")
+
+    build.build(args.bios, args.station, target="nds")
+    if args.target == "both":
+        subprocess.run([sys.executable, ROOT / "firmware/sender/prepare_assets.py",
+                        SENDER, "--output", ASSETS], check=True)
+        subprocess.run([sys.executable, ROOT / "Tools/patch_esp32_sender.py",
+                        "--base", BASE_FIRMWARE, "--assets", ASSETS,
+                        "--output", ESP_SENDER], check=True)
+    print(f"Local output: {ROOT / 'out'}")
 
 
 if __name__ == "__main__":

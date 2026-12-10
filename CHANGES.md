@@ -1,7 +1,7 @@
 # GBARunner 3 Celio 1.2.3
 
 - Added a local Download Play builder for the original ESP32 / NodeMCU ESP-32S alongside the ESP32-S3 builder. Each model has its own folder under `Download Play`. The builders require the user's own GBA BIOS and legally dumped USA DS Download Station Volume 1; no generated sender or private input is distributed.
-- Both Windows Download Play builders now save only an ESP32 `.bin` when you run `Build-Windows.cmd`. You do not need devkitPro to use either builder.
+- The ESP32-S3 Download Play builder uses the devkitPro workflow from 1.2.2 again and creates an ESP32-S3 `.bin` plus a flashcart sender `.nds`. The original ESP-32S builder remains unchanged and creates an ESP-32S `.bin`. For the 1.2.3 Download Play setup, install [Python](https://www.python.org/downloads/release/python-3119/) and [devkitPro with Nintendo DS development tools](https://github.com/devkitPro/installer/releases) on your PC before running either builder.
 - Added Celio Relay support for the original ESP-32S. Select its firmware from `Celio Relay/ESP-32S`. Flash it to your ESP-32 with the [ESP Web Tool](https://esptool.spacehuhn.com/).
 - Both board models' Download Play senders and Celio relays were tested on real hardware. Penguin verified both ESP-32S modes. Thank you, Penguin, for the hardware testing.
 - Clarified the source map and Windows builder steps, including the instructions inside both Download Play builder ZIPs.

@@ -4,7 +4,7 @@
 
 Play Pokémon solo or use Celio for **2–4 player** link sessions on a Nintendo DS, DS Lite, DSi, 2DS, or 3DS. GBARunner 3 Celio supports all original retail revisions of Pokémon Ruby, Sapphire, Emerald, FireRed, and LeafGreen.
 
-Version **1.2.3** keeps the published 1.2.1 runner, Windows PC Bridge, and game settings. It adds Download Play and Celio Relay support for the **original ESP32 / NodeMCU ESP-32S**. Both features have board-specific folders for ESP32-S3 and ESP-32S. Download Play and Celio Relay have both been tested on real hardware with ESP32-S3 and ESP-32S.
+Version **1.2.3** adds Download Play and Celio Relay support for the **original ESP32 / NodeMCU ESP-32S**. Both features have board-specific folders for ESP32-S3 and ESP-32S, and both were tested on real hardware with each board model.
 
 Download Play uses a [local builder](<Download Play/README.md>) for your board and requires your own GBA BIOS and legally dumped USA DS Download Station Volume 1. The release does not distribute either input or a generated sender. The standard runner continues to launch from a flashcart or TWiLight Menu++.
 
@@ -21,7 +21,7 @@ In Windows, right-click the ZIP, select **Extract All**, and open the extracted 
 
 | Item | What it is | Where it goes |
 | --- | --- | --- |
-| `GBARunner 3 Celio 1.2.1.nds` | The unchanged, published 1.2.1 runner | Anywhere on the SD card you can launch homebrew from |
+| `GBARunner 3 Celio 1.2.1.nds` | The ready-to-use Nintendo DS runner | Anywhere on the SD card you can launch homebrew from |
 | `_gba\` | Per-game settings (`configs`) | Root of the SD card, merged with any `_gba` folder already there |
 | `_nds\TWiLightMenu\emulators\GBARunner3.nds` | The same runner under the name TWiLight Menu++ looks for | Root of the SD card, **only if you use TWiLight Menu++** |
 | `Celio Relay\` | Relay images in separate ESP32-S3 and ESP-32S folders | Stays on your PC; flash the image for your board in step 2 |
@@ -132,7 +132,7 @@ The ARM7 sends the multiplayer commands over DS Wi-Fi to the ESP32, which relays
 
 ## Compatibility and test status
 
-The unchanged **1.2.1 runner** was verified on real **DSi and 3DS** hardware. A DS flashcart and TWiLight Menu++ both worked on each console. For 1.2.3, both packaged board models' Download Play senders and Celio relays were tested on real hardware.
+The included runner was verified on real **DSi and 3DS** hardware. A DS flashcart and TWiLight Menu++ both worked on each console. Both packaged board models' Download Play senders and Celio relays were also tested on real hardware.
 
 For **1.2.0**, we tested Slot 2 on a DS Lite with **R4, DSpico, and DSTWO**. We also tested **TWiLight Menu++ on 3DS**. Other flashcarts may work if they can launch homebrew and provide an ARM7-compatible DLDI driver.
 
@@ -155,7 +155,7 @@ Local tests confirmed that Celio hooks install on both 1.0.0 runners for retail 
 
 ## Ready-to-use files
 
-The release ZIP includes the hardware-tested **1.2.1 runner** (`.nds`). You can use it as it is; no build is needed.
+The release ZIP includes a ready-to-use Nintendo DS runner (`.nds`). Copy it to your SD card; no build is needed.
 
 The `Download Play` ZIPs are optional tools for making sender firmware for your ESP32 model. They use your own BIOS and Download Station dump. The files in `Celio Relay` are already built; flash the one for your board.
 

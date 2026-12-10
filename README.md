@@ -155,9 +155,9 @@ Local tests confirmed that Celio hooks install on both 1.0.0 runners for retail 
 
 ## Source and build status
 
-The `.nds` in this ZIP is the finished, hardware-tested runner. **You do not need to build it** to play.
+The release ZIP already includes the finished, hardware-tested **1.2.1 runner** (`.nds`). You can use that file without building anything.
 
-The GitHub repository also has a `Source/Runner` folder. Think of source code as instructions for making a program. It includes changes committed for 1.2.1, but the included rebuild script still labels its output 1.2.0. A fresh local build produced a different program from the tested 1.2.1 `.nds`, so this source has not been verified to recreate that release file.
+The repository also includes runner source, with changes committed for 1.2.1. But running the included build script creates a file labeled 1.2.0 whose program code differs from the tested 1.2.1 `.nds`. We have not established whether the difference comes from source changes, build settings, or the toolchain. **A fresh build is not a verified copy of the released runner.**
 
 The ZIPs in `Download Play` are separate builders. Choose the ZIP for your ESP32 model and supply your own BIOS and Download Station dump to make Download Play sender firmware. They do not rebuild or replace the included `.nds`. The files in `Celio Relay` are already built; flash the one for your board.
 

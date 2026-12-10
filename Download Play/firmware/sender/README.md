@@ -25,9 +25,9 @@ unanswered sends repeat.
 
 ## Building and flashing
 
-The release's `Build-Windows.cmd` builds a sender `.nds`, packs the files this
-firmware serves into `main/assets.bin` (`prepare_assets.py`), and places them
-in the included sanitized ESP32-S3 sender image. This local creator does not
+The release's `Build-Windows.cmd` makes a temporary sender `.nds`, packs the files this
+firmware serves, and places them in the included sanitized ESP32-S3 sender image.
+Only the finished `.bin` is saved in `out`. This local builder does not
 compile the firmware source. Building this source independently requires
 ESP-IDF **5.5.6**; the driver patch below targets that release's libraries.
 

@@ -1,6 +1,6 @@
 # Build notes for GBARunner 3 Celio 1.2.3
 
-The 1.2.3 release ZIP keeps the published 1.2.1 NDS, bridge, and settings unchanged. It packages ESP32-S3 and original ESP-32S Download Play builders under `Download Play`, and relay firmware under `Celio Relay`. Each builder has its own build instructions and needs the user's local BIOS and Download Station dump. The runner source includes changes committed for 1.2.1, but a fresh build does not reproduce the published 1.2.1 binary. See [Download Play/BUILD.md](<Download Play/BUILD.md>).
+The 1.2.3 release ZIP includes the ready-to-use runner, Windows bridge, ESP32-S3 and original ESP-32S Download Play builders, and Celio relay firmware. Each Download Play builder uses a BIOS-free template, needs the user's local BIOS and Download Station dump, and saves one ESP32 `.bin`. See [Download Play/BUILD.md](<Download Play/BUILD.md>). Developer builds of the standard runner are a separate process: this source includes changes committed for 1.2.1, but a fresh build does not reproduce the published binary.
 
 The single runner source is in `Source/Runner`. It includes the ARM7, ARM9, bootstrap, and bundled libtwl components. The build uses the project-local libnds 1.8.3 in `Source/libnds-1.8.3`.
 
@@ -16,13 +16,9 @@ The single runner source is in `Source/Runner`. It includes the ARM7, ARM9, boot
 
 The two Download Play builder ZIPs contain their own README and BUILD.md. Start with those guides when building a sender. `Celio Relay` contains the firmware files to flash; `ESP32/source` contains the relay sketch.
 
-## Nintendo DS runner
+## Nintendo DS runner source
 
-From this folder in devkitPro MSYS2 Bash, run the script and pass an absolute build output path without spaces. It creates a fresh subdirectory, saves `GBARunner 3 Celio 1.2.0.nds` there, and prints its SHA-256 hash.
-
-    bash Source/rebuild.sh /c/nds-build
-
-The script defaults to C:\devkitPro. Set DEVKITPRO and DEVKITARM to the MSYS2 paths for a different installation. It links against the bundled project-local libraries, so the installed SDK keeps its existing libraries.
+The release ZIP already includes the ready-to-use `.nds`. `Source/Runner` is retained for source inspection. Its current rebuild process has not been verified to reproduce the released binary.
 
 ## ESP32 firmware
 

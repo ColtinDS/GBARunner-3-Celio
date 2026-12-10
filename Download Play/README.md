@@ -7,7 +7,9 @@ The 1.2.3 release includes local Download Play builders for two board models:
 | ESP32-S3 | [ESP32-S3 Download Play Builder.zip](ESP32-S3/ESP32-S3%20Download%20Play%20Builder.zip) | `DSGBALink-Sender-ESP32-S3.bin` |
 | Original ESP32 / NodeMCU ESP-32S | [ESP-32S Download Play Builder.zip](ESP-32S/ESP-32S%20Download%20Play%20Builder.zip) | `ESP-32S.bin` |
 
-Extract the builder for your board and follow its included README. Each builder needs your own 16 KiB GBA BIOS dump and legally dumped USA DS Download Station Volume 1. Neither input nor a generated sender is distributed. The ESP32-S3 builder uses a local Windows devkitPro installation; the ESP-32S builder uses its included BIOS-free runner template. Both produce firmware to flash at address `0x0`.
+Both builders need Python installed on your Windows PC. If needed, get [Python 3.11.9](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Extract the builder for your board and open its `Build-Windows.cmd`; you do not need to open Python yourself. Each builder uses an included runner template.
+
+Each builder needs your own 16 KiB GBA BIOS dump and legally dumped USA DS Download Station Volume 1. Neither input nor a generated sender is distributed. Each builder saves one firmware `.bin` to its `out` folder for flashing at address `0x0`. Follow the included README for your model.
 
 After building, open the [ESP Web Tool](https://esptool.spacehuhn.com/) in desktop Chrome or Edge, connect your board, select the generated `.bin`, set the address to `0x0`, and click **Program**.
 

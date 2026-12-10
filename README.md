@@ -13,7 +13,7 @@ Download Play uses a [local builder](<Download Play/README.md>) for your board a
 - You need a console that can launch homebrew from a compatible DS flashcart or TWiLight Menu++. A DS or DS Lite can also boot a physical GBA cartridge in Slot 2.
 - For Celio, you need an internet-connected Windows PC, an ESP32-S3 or original ESP-32S board, and a USB data cable. Choose the relay image for your board.
 - For a link session, each player needs a Celio-capable setup. For Multi Battle, use four players on the same supported Pokémon title, with Celio clients or adapters that support four seats.
-- Both optional Download Play builders need Python installed on your Windows PC. If you do not have it, get [Python 3.11.9](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Then open your model's `Build-Windows.cmd`; the builder uses Python for you. The ready-to-use runner and Celio relay do not need Python.
+- Both optional Download Play builders need Python installed on your Windows PC. If you do not have it, get [Python 3.11.9](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Then open your model's `Build-Windows.cmd`; the builder uses Python for you. The included runner and relay firmware are already built.
 
 In Windows, right-click the ZIP, select **Extract All**, and open the extracted folder. Keep the files inside **PC Bridge** together.
 

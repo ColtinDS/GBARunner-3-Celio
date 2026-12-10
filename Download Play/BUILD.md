@@ -1,6 +1,6 @@
 # Download Play build and source layout
 
-Install [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) on your Windows PC, extract the [builder ZIP for your board](README.md), and open its `Build-Windows.cmd`. The builder uses Python for you; you do not need to edit source files or open a command prompt.
+Install [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) on your Windows PC and select **Add Python to PATH** during installation. Then extract the [builder ZIP for your board](README.md) and open its `Build-Windows.cmd`. The builder uses Python for you; you do not need to edit source files or open a command prompt.
 
 | ESP32-S3 source | Role |
 | --- | --- |

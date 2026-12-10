@@ -1,6 +1,6 @@
 # Celio relay firmware
 
-Choose the folder for your ESP32 model. Flash the firmware for your board at `0x0`.
+Choose the folder for your ESP32 model. Flash its firmware with the [ESP Web Tool](https://esptool.spacehuhn.com/) at address `0x0`.
 
 | Model | Firmware |
 | --- | --- |

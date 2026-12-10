@@ -31,6 +31,8 @@ in the included sanitized ESP32-S3 sender image. This local creator does not
 compile the firmware source. Building this source independently requires
 ESP-IDF **5.5.6**; the driver patch below targets that release's libraries.
 
+To flash the merged `.bin` made by the Windows builder, open the [ESP Web Tool](https://esptool.spacehuhn.com/), select the board's serial port and the file, set address `0x0`, and click **Program**.
+
 `main/assets.bin` holds Nintendo and GBARunner3 binaries, so `.gitignore`
 keeps it out of the repository. The included firmware base has its embedded
 asset payload cleared and contains no BIOS or Download Station dump.

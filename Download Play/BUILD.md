@@ -2,7 +2,7 @@
 
 For the 1.2.3 setup, install [Python](https://www.python.org/downloads/release/python-3119/) and [devkitPro with Nintendo DS development tools](https://github.com/devkitPro/installer/releases) on your Windows PC. Extract the [builder ZIP for your board](README.md), then run its `Build-Windows.cmd`. The installed tools run through the builder; you do not need to open them yourself.
 
-The ESP32-S3 package restores the 1.2.2 devkitPro workflow. The original ESP-32S package is unchanged and uses an included runner template.
+The ESP32-S3 package compiles a Download Play runner with devkitPro. The original ESP-32S package uses an included runner template.
 
 | ESP32-S3 source | Role |
 | --- | --- |

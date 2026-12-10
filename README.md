@@ -153,15 +153,13 @@ In earlier builds, Ruby and Sapphire rev 0, rev 1, and rev 2 passed hardware rev
 LeafGreen rev 1 was explicitly confirmed on hardware. FireRed rev 0 was explicitly confirmed on hardware.
 Local tests confirmed that Celio hooks install on both 1.0.0 runners for retail English FireRed rev 0 and rev 1, and LeafGreen rev 0 and rev 1.
 
-## Source and build status
+## Ready-to-use files
 
-The release ZIP already includes the finished, hardware-tested **1.2.1 runner** (`.nds`). You can use that file without building anything.
+The release ZIP includes the hardware-tested **1.2.1 runner** (`.nds`). You can use it as it is; no build is needed.
 
-The repository also includes runner source, with changes committed for 1.2.1. But running the included build script creates a file labeled 1.2.0 whose program code differs from the tested 1.2.1 `.nds`. We have not established whether the difference comes from source changes, build settings, or the toolchain. **A fresh build is not a verified copy of the released runner.**
+The `Download Play` ZIPs are optional tools for making sender firmware for your ESP32 model. They use your own BIOS and Download Station dump. The files in `Celio Relay` are already built; flash the one for your board.
 
-The ZIPs in `Download Play` are separate builders. Choose the ZIP for your ESP32 model and supply your own BIOS and Download Station dump to make Download Play sender firmware. They do not rebuild or replace the included `.nds`. The files in `Celio Relay` are already built; flash the one for your board.
-
-See the [Download Play guide](<Download Play/README.md>) for the builders. The [source map and build notes](https://github.com/ColtinDS/GBARunner-3-Celio/blob/main/BUILD.md) show where the runner, relay, and PC Bridge code live.
+See the [Download Play guide](<Download Play/README.md>) for the builders. Developers can find source and build details in [BUILD.md](https://github.com/ColtinDS/GBARunner-3-Celio/blob/main/BUILD.md).
 
 ## AI assistance
 

@@ -13,7 +13,7 @@ Each builder needs your own 16 KiB GBA BIOS dump and legally dumped USA DS Downl
 
 After building, open the [ESP Web Tool flashing website](https://esptool.spacehuhn.com/) in desktop Chrome or Edge. Click **Connect** and select the board's USB serial **COM port**; for ESP32-S3, make sure it is the port that appears when you plug in that board. Select the generated `.bin`, enter `0x0` in the website's flash-address field, and click **Program**.
 
-If an ESP32-S3 shows data transmission errors afterward, first check that you flashed through the intended USB-C connector and selected its COM port. Some S3 boards have two USB-C connectors; try the connector and COM port that work for your board, then flash the `.bin` again on the website.
+If the DS connection keeps dropping with an ESP32-S3 sender, check how the board was flashed. Two testers saw persistent drops and then flashed through their boards' **COM / USB-to-UART** USB-C connector, selecting that connector's COM port on the flashing website. If your board has two USB-C connectors, try that connector for flashing. Once flashed through the COM connector, either USB-C connector can power the board.
 
 Both board models' Download Play senders have been tested on real hardware. The standard flashcart or TWiLight Menu++ runner remains available independently of Download Play.
 

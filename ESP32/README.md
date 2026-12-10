@@ -8,4 +8,4 @@ For DS Download Play, see the separate [Download Play builders](../Download%20Pl
 
 To flash the firmware, open [Spacehuhn ESP Web Tool](https://esptool.spacehuhn.com/) in desktop Chrome or Edge, connect to the board's COM port, select the `.bin` for your model, enter `0x0` as the flash address, and click **Program**. Close the flasher tab and reset the board if needed. If the board does not connect, check the data cable and its port in Windows Device Manager.
 
-For an ESP32-S3 with two USB-C connectors, data transmission errors after flashing are a reason to check which connector and COM port you selected. Try reflashing through the connector and COM port that work for your board.
+If the DS Download Play connection keeps dropping with an ESP32-S3 sender, check how the board was flashed. Two testers saw persistent drops and then flashed through their boards' **COM / USB-to-UART** USB-C connector, selecting that connector's COM port on the flashing website. If your board has two USB-C connectors, try that connector for flashing. Once flashed through the COM connector, either USB-C connector can power the board.

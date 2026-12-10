@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A small window for build.py: pick your two files, check them, build.
+"""Pick the two local inputs and run the ESP32-S3 Download Play builder.
 
 It shows the SHA-1 each file must have and the SHA-1 of the file you picked,
 so a wrong dump is easy to spot before building.

@@ -13,6 +13,8 @@ Each builder needs your own 16 KiB GBA BIOS dump and legally dumped USA DS Downl
 
 After building, open the [ESP Web Tool flashing website](https://esptool.spacehuhn.com/) in desktop Chrome or Edge. Click **Connect** and select the board's USB serial **COM port**; for ESP32-S3, make sure it is the port that appears when you plug in that board. Select the generated `.bin`, enter `0x0` in the website's flash-address field, and click **Program**.
 
+On a DS or DS Lite, open **DS Download Play**, select **HaxxStation**, then select **GBARunner3** from the Download Station menu and confirm the download. The builder puts your BIOS into the downloaded runner; a physical Slot 2 GBA cartridge supplies the game when no SD card is available. Power off the console before inserting the cartridge.
+
 If the DS connection keeps dropping with an ESP32-S3 sender, check how the board was flashed. Two testers saw persistent drops and then flashed through their boards' **COM / USB-to-UART** USB-C connector, selecting that connector's COM port on the flashing website. If your board has two USB-C connectors, try that connector for flashing. Once flashed through the COM connector, either USB-C connector can power the board.
 
 Both board models' Download Play senders have been tested on real hardware. The standard flashcart or TWiLight Menu++ runner remains available independently of Download Play.

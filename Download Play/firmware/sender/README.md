@@ -44,8 +44,9 @@ asset payload cleared and contains no BIOS or Download Station dump.
 3. When the Download Station menu opens, pick the GBARunner3 entry and
    confirm the download.
 
-`python flash.py monitor --port COM8` shows the log. It prints one status
-line per state change and every 2 s. The states
+With ESP-IDF 5.5.6 installed, run `idf.py -p COM8 monitor` from this firmware
+project folder to view the log (replace `COM8` with your board's port). It
+prints one status line per state change and every 2 s. The states
 are: `waiting`, `username`, `signature`, `signature-wait`,
 `client-download`, `client-boot`, `menu-request`, `menu-length`,
 `menu-data`, `selection`, `game-length`, `game-data` and `complete`.

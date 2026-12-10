@@ -10,7 +10,7 @@ Download Play uses a [local builder](<Download Play/README.md>) for your board a
 
 ## Before you start
 
-- You need a console that can launch homebrew from a compatible DS flashcart or TWiLight Menu++. A DS or DS Lite can also boot a physical GBA cartridge in Slot 2.
+- To launch the ready-to-use `.nds`, use a compatible DS flashcart or TWiLight Menu++. On a DS or DS Lite, optional DS Download Play can launch the runner without either; a physical GBA cartridge in Slot 2 supplies the game when no SD card is available.
 - For Celio, you need an internet-connected Windows PC, an ESP32-S3 or original ESP-32S board, and a USB data cable. Choose the relay image for your board.
 - For a link session, each player needs a Celio-capable setup. For Multi Battle, use four players on the same supported Pokémon title, with Celio clients or adapters that support four seats.
 - Both optional Download Play builders need Python installed on your Windows PC. If needed, get [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Then open your model's `Build-Windows.cmd`, select your files, and click **Build**; you do not need to open Python yourself. The ready-to-use runner and relay firmware are already built.
@@ -80,6 +80,8 @@ The picker appears on direct launch without a cartridge. Use the **D-Pad** to mo
 ### Optional DS Download Play
 
 The `Download Play` folder has an ESP32-S3 builder and an ESP-32S builder. Extract the ZIP for your model, provide your own GBA BIOS and legally dumped USA DS Download Station Volume 1, and follow the included builder README. Flash the generated sender `.bin` to your ESP32 using the [ESP Web Tool flashing website](https://esptool.spacehuhn.com/); the builder README has the steps for your board. The sender firmware and Celio relay are separate; use two boards or reflash one board after the download. See the [Download Play guide](<Download Play/README.md>).
+
+On a DS or DS Lite, open **DS Download Play**, select **HaxxStation**, then select **GBARunner3** from the Download Station menu and confirm the download. The builder puts your BIOS into this downloaded runner. If using a physical GBA cartridge, power off the console before inserting it. The SD-card setup in step 1 is for launching the ready-to-use `.nds` from a flashcart or TWiLight Menu++.
 
 If the DS connection keeps dropping with an ESP32-S3 sender, check how the board was flashed. Two testers saw persistent drops and then flashed through their boards' **COM / USB-to-UART** USB-C connector, selecting that connector's COM port on the flashing website. If your board has two USB-C connectors, try that connector for flashing. Once flashed through the COM connector, either USB-C connector can power the board.
 

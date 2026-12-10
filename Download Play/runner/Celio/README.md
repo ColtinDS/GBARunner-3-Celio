@@ -1,3 +1,3 @@
 # Runner source
 
-This folder contains the source for the single GBARunner 3 Celio runner. It boots the GBA cartridge in Slot 2 when one is inserted, and otherwise lets you pick a `.gba` file from the SD card. For compiling, use the [build instructions](../../BUILD.md#nintendo-ds-runner) and `rebuild.sh` in the parent folder.
+This folder contains runner source retained for inspection. The Windows Download Play builder uses its included runner template and does not compile this folder. See the [Download Play source layout](../../BUILD.md) for the files used by the builder.

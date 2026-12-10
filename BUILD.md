@@ -1,6 +1,6 @@
 # Build notes for GBARunner 3 Celio 1.2.3
 
-The 1.2.3 release ZIP keeps the published 1.2.1 NDS, bridge, and settings unchanged. It packages ESP32-S3 and original ESP-32S Download Play builders under `Download Play`, and merged relay images under `Celio Relay`. Each builder has its own build instructions and needs the user's local BIOS and Download Station dump. The standard runner source below is an earlier 1.2.0 baseline; its rebuild does not reproduce the published 1.2.1 binary. See [Download Play/BUILD.md](<Download Play/BUILD.md>).
+The 1.2.3 release ZIP keeps the published 1.2.1 NDS, bridge, and settings unchanged. It packages ESP32-S3 and original ESP-32S Download Play builders under `Download Play`, and relay firmware under `Celio Relay`. Each builder has its own build instructions and needs the user's local BIOS and Download Station dump. The standard runner source below is an earlier 1.2.0 baseline; its rebuild does not reproduce the published 1.2.1 binary. See [Download Play/BUILD.md](<Download Play/BUILD.md>).
 
 The single runner source is in `Source/Runner`. It includes the ARM7, ARM9, bootstrap, and bundled libtwl components. The build uses the project-local libnds 1.8.3 in `Source/libnds-1.8.3`.
 

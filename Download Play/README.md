@@ -7,7 +7,7 @@ The 1.2.3 release includes local Download Play builders for two board models:
 | ESP32-S3 | [ESP32-S3 Download Play Builder.zip](ESP32-S3/ESP32-S3%20Download%20Play%20Builder.zip) | `DSGBALink-Sender-ESP32-S3.bin` |
 | Original ESP32 / NodeMCU ESP-32S | [ESP-32S Download Play Builder.zip](ESP-32S/ESP-32S%20Download%20Play%20Builder.zip) | `ESP-32S.bin` |
 
-Extract the builder for your board and follow its included README. Each builder needs your own 16 KiB GBA BIOS dump and legally dumped USA DS Download Station Volume 1. Neither input nor a generated sender is distributed. The builders use the local Windows devkitPro installation and produce a merged image for flash address `0x0`.
+Extract the builder for your board and follow its included README. Each builder needs your own 16 KiB GBA BIOS dump and legally dumped USA DS Download Station Volume 1. Neither input nor a generated sender is distributed. The builders use the local Windows devkitPro installation and produce firmware to flash at address `0x0`.
 
 Penguin tested the original ESP-32S Download Play sender on real hardware and verified it worked. The ESP32-S3 builder has built locally; its generated output has not been confirmed by the same test. The standard flashcart or TWiLight Menu++ runner remains available independently of Download Play.
 

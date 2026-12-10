@@ -4,7 +4,7 @@
 
 Play Pokémon solo or use Celio for **2–4 player** link sessions on a Nintendo DS, DS Lite, DSi, 2DS, or 3DS. GBARunner 3 Celio supports all original retail revisions of Pokémon Ruby, Sapphire, Emerald, FireRed, and LeafGreen.
 
-Version **1.2.3** keeps the published 1.2.1 runner, Windows PC Bridge, and game settings. It adds Download Play builders and Celio relay firmware organized by ESP32 model. The packaged models are **ESP32-S3** and **original ESP32 / NodeMCU ESP-32S**. Penguin tested both ESP-32S Download Play and the ESP-32S Celio relay on real hardware and verified that they work. The ESP32-S3 relay image is unchanged from the prior release.
+Version **1.2.3** keeps the published 1.2.1 runner, Windows PC Bridge, and game settings. It adds Download Play and Celio Relay support for the **original ESP32 / NodeMCU ESP-32S**. Both features have board-specific folders for ESP32-S3 and ESP-32S. Penguin tested both ESP-32S Download Play and the ESP-32S Celio relay on real hardware and verified that they work.
 
 Download Play uses a [local builder](<Download Play/README.md>) for your board and requires your own GBA BIOS and legally dumped USA DS Download Station Volume 1. The release does not distribute either input or a generated sender. The standard runner continues to launch from a flashcart or TWiLight Menu++.
 
@@ -83,7 +83,7 @@ The `Download Play` folder has an ESP32-S3 builder and an ESP-32S builder. Extra
 
 ## 2. Flash the Celio relay
 
-Choose your board's merged image in `Celio Relay/ESP32-S3` or `Celio Relay/ESP-32S`. The ESP32-S3 relay image is unchanged from 1.2.1. Penguin verified the ESP-32S relay on real hardware. The ESP-32S image uses the board's USB-to-serial port at 115200 baud.
+Choose the firmware for your board in `Celio Relay/ESP32-S3` or `Celio Relay/ESP-32S`. Penguin verified the ESP-32S relay on real hardware. The ESP-32S image uses the board's USB-to-serial port at 115200 baud.
 
 1. Close any Celio bridge or serial monitor that is open. Plug the board into your PC with a USB data cable.
 2. Open [Spacehuhn ESP Web Tool](https://esptool.spacehuhn.com/) in desktop Chrome or Edge. Click **Connect** and select the board's USB serial port.

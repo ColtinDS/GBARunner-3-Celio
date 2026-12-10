@@ -81,6 +81,8 @@ The picker appears on direct launch without a cartridge. Use the **D-Pad** to mo
 
 The `Download Play` folder has an ESP32-S3 builder and an ESP-32S builder. Extract the ZIP for your model, provide your own GBA BIOS and legally dumped USA DS Download Station Volume 1, and follow the included builder README. On the [ESP Web Tool flashing website](https://esptool.spacehuhn.com/), select the board's USB serial **COM port**, choose the generated sender `.bin`, and set the website's flash address to `0x0`. The sender firmware and Celio relay are separate; use two boards or reflash one board after the download. See the [Download Play guide](<Download Play/README.md>).
 
+If an ESP32-S3 shows data transmission errors after flashing, first check which of its USB-C connectors you used and which COM port you selected on the flashing website. On a board with two USB-C connectors, reflashing through the connector and COM port that work for your board may resolve the error.
+
 ## 2. Flash the Celio relay
 
 Choose the firmware for your board in `Celio Relay/ESP32-S3` or `Celio Relay/ESP-32S`. The ESP-32S image uses the board's USB-to-serial port at 115200 baud.

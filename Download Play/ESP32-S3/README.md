@@ -4,4 +4,6 @@ Extract `ESP32-S3 Download Play Builder.zip` and follow its included README. Ins
 
 Flash the generated `.bin` on the [ESP Web Tool flashing website](https://esptool.spacehuhn.com/) in desktop Chrome or Edge. Click **Connect** and select the ESP32-S3's USB serial **COM port**. If several ports appear, unplug and reconnect the board to identify its port. Select the `.bin`, enter `0x0` in the website's flash-address field, and click **Program**.
 
+If you see data transmission errors after flashing, first check whether you used the intended USB-C connector and its COM port. Some ESP32-S3 boards have two USB-C connectors. Reflash through the connector and COM port that work for your board before trying the download again.
+
 The owner confirmed the ESP32-S3 Download Play sender works on real hardware. For Celio after Download Play, use the separate [ESP32-S3 relay](../../Celio%20Relay/ESP32-S3/README.md).

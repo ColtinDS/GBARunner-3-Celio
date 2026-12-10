@@ -43,7 +43,7 @@ The sketch is in ESP32/source/RubyCelioRelay and builds for every ESP32 chip wit
 | ESP32-C5 UART / USB | `esp32:esp32:esp32c5:FlashMode=dio,FlashSize=4M,CDCOnBoot=default` / `...,CDCOnBoot=cdc` |
 | ESP32-C6 UART / USB | `esp32:esp32:esp32c6:FlashMode=dio,FlashSize=4M,CDCOnBoot=default` / `...,CDCOnBoot=cdc` |
 
-UART builds talk on the chip's serial pins, which a USB-to-serial chip carries to the PC. USB builds talk on the chip's own USB port. The merged flash image is RubyCelioRelay.ino.merged.bin in the build output; rename it to match the table and flash it at 0x0.
+UART builds talk on the chip's serial pins, which a USB-to-serial chip carries to the PC. USB builds talk on the chip's own USB port. The merged flash image is RubyCelioRelay.ino.merged.bin in the build output; rename it to match the table and flash it with the [ESP Web Tool](https://esptool.spacehuhn.com/) at address `0x0`.
 
 ## Windows browser bridge
 

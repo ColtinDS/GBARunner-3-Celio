@@ -13,7 +13,7 @@ Download Play uses a [local builder](<Download Play/README.md>) for your board a
 - To launch the ready-to-use `.nds`, use a compatible DS flashcart or TWiLight Menu++. On a DS or DS Lite, optional DS Download Play can launch the runner without either; a physical GBA cartridge in Slot 2 supplies the game when no SD card is available.
 - For Celio, you need an internet-connected Windows PC, an ESP32-S3 or original ESP-32S board, and a USB data cable. Choose the relay image for your board.
 - For a link session, each player needs a Celio-capable setup. For Multi Battle, use four players on the same supported Pokémon title, with Celio clients or adapters that support four seats.
-- Both optional Download Play builders need Python installed on your Windows PC. If needed, get [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Select **Add Python to PATH** during installation so the builder can find it. Then open your model's `Build-Windows.cmd`, select your files, and click **Build**; you do not need to open Python yourself. The ready-to-use runner and relay firmware are already built.
+- Both optional Download Play builders need Python installed on your Windows PC. If needed, get [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Then open your model's `Build-Windows.cmd`, select your files, and click **Build**; you do not need to open Python yourself. The ready-to-use runner and relay firmware are already built.
 
 In Windows, right-click the ZIP, select **Extract All**, and open the extracted folder. Keep the files inside **PC Bridge** together.
 
@@ -100,7 +100,7 @@ If the board does not appear or connect, see the [Celio relay flashing guide](<C
 
 The 1.2.1 PC Bridge uses the Windows certificate store to verify its connection to Celio. The launcher creates a local Python environment on first run, recreates it if its Python can no longer start, and reinstalls dependencies when the requirements change.
 
-1. Install Python 3.10 or newer. If the installer offers **Add Python to PATH**, enable it. [Python for Windows](https://www.python.org/downloads/windows/)
+1. Install Python 3.10 or newer for Windows. [Python for Windows](https://www.python.org/downloads/windows/)
 2. Open the extracted **PC Bridge** folder and double-click **Open Celio Bridge.cmd**. Let the first-run setup finish downloading the Python libraries. Use the same launcher each time you play.
 3. Keep the command window open. The bridge should open in your browser. If it doesn't, paste the local address from the command window into your browser.
 4. Select the ESP32's **Serial port** and click **Open port**. If the port is missing, click **Refresh**. To find the board's port, check which entry appears in **Device Manager → Ports (COM & LPT)** when you plug it in.

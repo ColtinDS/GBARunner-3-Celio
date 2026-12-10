@@ -13,4 +13,4 @@ Install [Python 3.11.9 or newer](https://www.python.org/downloads/release/python
 
 The ESP32-S3 builder does not compile its runner or the ESP32 firmware during the normal Windows build. The retained runner and firmware source trees are for developers inspecting the project. The original ESP-32S builder also uses an included runner template and saves one `.bin`.
 
-Neither builder ZIP contains your BIOS, Download Station dump, or a generated sender. Keep the generated `out` file private. To flash the ESP32-S3 `.bin`, open the [ESP Web Tool](https://esptool.spacehuhn.com/), click **Connect**, choose the ESP32-S3's USB serial **COM port**, set address `0x0`, and click **Program**.
+Neither builder ZIP contains your BIOS, Download Station dump, or a generated sender. Keep the generated `out` file private. To flash the ESP32-S3 `.bin`, open the [ESP Web Tool flashing website](https://esptool.spacehuhn.com/), click **Connect**, choose the ESP32-S3's USB serial **COM port**, enter `0x0` in the website's flash-address field, and click **Program**.

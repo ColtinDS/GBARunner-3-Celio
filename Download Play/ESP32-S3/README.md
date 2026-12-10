@@ -2,6 +2,6 @@
 
 Extract `ESP32-S3 Download Play Builder.zip` and follow its included README. Install [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) on your Windows PC. Supply your own 16 KiB GBA BIOS and legally dumped USA DS Download Station Volume 1. The builder creates `out/DSGBALink-Sender-ESP32-S3.bin`; no generated sender is included here.
 
-Flash the generated `.bin` with the [ESP Web Tool](https://esptool.spacehuhn.com/) in desktop Chrome or Edge. Click **Connect** and select the ESP32-S3's USB serial **COM port**. If several ports appear, unplug and reconnect the board to identify its port. Select the `.bin`, enter `0x0` as the address, and click **Program**.
+Flash the generated `.bin` on the [ESP Web Tool flashing website](https://esptool.spacehuhn.com/) in desktop Chrome or Edge. Click **Connect** and select the ESP32-S3's USB serial **COM port**. If several ports appear, unplug and reconnect the board to identify its port. Select the `.bin`, enter `0x0` in the website's flash-address field, and click **Program**.
 
 The owner confirmed the ESP32-S3 Download Play sender works on real hardware. For Celio after Download Play, use the separate [ESP32-S3 relay](../../Celio%20Relay/ESP32-S3/README.md).

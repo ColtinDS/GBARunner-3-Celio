@@ -81,6 +81,8 @@ The picker appears on direct launch without a cartridge. Use the **D-Pad** to mo
 
 The `Download Play` folder has an ESP32-S3 builder and an ESP-32S builder. Extract the ZIP for your model, provide your own GBA BIOS and legally dumped USA DS Download Station Volume 1, and follow the included builder README. The generated sender firmware and the Celio relay are separate; use two boards or reflash one board after the download. See the [Download Play guide](<Download Play/README.md>).
 
+The ESP-32S builder checks its finished image against the hardware-tested file before saving it. If the check fails, it reports an error instead of publishing a different image.
+
 ## 2. Flash the Celio relay
 
 Choose the firmware for your board in `Celio Relay/ESP32-S3` or `Celio Relay/ESP-32S`. The ESP-32S image uses the board's USB-to-serial port at 115200 baud.

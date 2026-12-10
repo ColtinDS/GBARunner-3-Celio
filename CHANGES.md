@@ -4,6 +4,7 @@
 - Added Celio Relay support for the original ESP-32S. Select its firmware from `Celio Relay/ESP-32S` and flash it at `0x0`.
 - Both board models' Download Play senders and Celio relays were tested on real hardware. Penguin verified both ESP-32S modes. Thank you, Penguin, for the hardware testing.
 - Clarified the source map and Windows builder steps, including the instructions inside both Download Play builder ZIPs.
+- Fixed the ESP-32S Download Play builder's missing local DS libraries. A fresh build now reproduces the hardware-tested image byte for byte, and the builder rejects any different output.
 
 # GBARunner 3 Celio 1.2.2
 

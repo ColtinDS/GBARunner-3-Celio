@@ -7,7 +7,7 @@ Choose the folder for your ESP32 model. Flash the firmware for your board at `0x
 | ESP32-S3 | [CELIO RELAY NDS 1.2.1 ESP32-S3.bin](ESP32-S3/CELIO%20RELAY%20NDS%201.2.1%20ESP32-S3.bin) |
 | Original ESP32 / NodeMCU ESP-32S | [CELIO RELAY NDS 1.2.1 ESP-32S.bin](ESP-32S/CELIO%20RELAY%20NDS%201.2.1%20ESP-32S.bin) |
 
-Both board models' Celio relays have been tested on real hardware. The ESP-32S firmware uses the board's USB-to-serial connection at 115200 baud; Penguin verified that relay on real hardware.
+Both board models' Celio relays have been tested on real hardware. The ESP-32S firmware uses the board's USB-to-serial connection at 115200 baud.
 
 ## Flash the relay
 

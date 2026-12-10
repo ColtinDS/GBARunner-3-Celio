@@ -17,4 +17,4 @@ The builder does not contain a BIOS, Download Station dump, or compiled sender. 
 
 The clean local ESP32-S3 build produced an `.nds` and `.bin`. The owner has confirmed the ESP32-S3 Download Play sender works on real hardware. The runner source is an earlier 1.2.0 baseline, not a demonstrated source match for the published 1.2.1 binary.
 
-For 1.2.3, model-specific ZIPs in `ESP32-S3` and `ESP-32S` provide standalone local builders. Extract the one for your board and follow its own README and BUILD.md. Penguin verified the ESP-32S Download Play sender on real hardware. Neither ZIP distributes a BIOS, Download Station dump, or generated sender.
+For 1.2.3, model-specific ZIPs in `ESP32-S3` and `ESP-32S` provide standalone local builders. Extract the one for your board and follow its own README and BUILD.md. Neither ZIP distributes a BIOS, Download Station dump, or generated sender.

@@ -4,7 +4,7 @@
 
 Play Pokémon solo or use Celio for **2–4 player** link sessions on a Nintendo DS, DS Lite, DSi, 2DS, or 3DS. GBARunner 3 Celio supports all original retail revisions of Pokémon Ruby, Sapphire, Emerald, FireRed, and LeafGreen.
 
-Version **1.2.3** keeps the published 1.2.1 runner, Windows PC Bridge, and game settings. It adds Download Play and Celio Relay support for the **original ESP32 / NodeMCU ESP-32S**. Both features have board-specific folders for ESP32-S3 and ESP-32S. Penguin tested both ESP-32S Download Play and the ESP-32S Celio relay on real hardware and verified that they work.
+Version **1.2.3** keeps the published 1.2.1 runner, Windows PC Bridge, and game settings. It adds Download Play and Celio Relay support for the **original ESP32 / NodeMCU ESP-32S**. Both features have board-specific folders for ESP32-S3 and ESP-32S. Download Play and Celio Relay have both been tested on real hardware with ESP32-S3 and ESP-32S.
 
 Download Play uses a [local builder](<Download Play/README.md>) for your board and requires your own GBA BIOS and legally dumped USA DS Download Station Volume 1. The release does not distribute either input or a generated sender. The standard runner continues to launch from a flashcart or TWiLight Menu++.
 
@@ -79,11 +79,11 @@ The picker appears on direct launch without a cartridge. Use the **D-Pad** to mo
 
 ### Optional DS Download Play
 
-The `Download Play` folder has an ESP32-S3 builder and an ESP-32S builder. Extract the ZIP for your model, provide your own GBA BIOS and legally dumped USA DS Download Station Volume 1, and follow the included builder README. Penguin verified the ESP-32S Download Play output on real hardware. The generated sender firmware and the Celio relay are separate; use two boards or reflash one board after the download. See the [Download Play guide](<Download Play/README.md>).
+The `Download Play` folder has an ESP32-S3 builder and an ESP-32S builder. Extract the ZIP for your model, provide your own GBA BIOS and legally dumped USA DS Download Station Volume 1, and follow the included builder README. The generated sender firmware and the Celio relay are separate; use two boards or reflash one board after the download. See the [Download Play guide](<Download Play/README.md>).
 
 ## 2. Flash the Celio relay
 
-Choose the firmware for your board in `Celio Relay/ESP32-S3` or `Celio Relay/ESP-32S`. Penguin verified the ESP-32S relay on real hardware. The ESP-32S image uses the board's USB-to-serial port at 115200 baud.
+Choose the firmware for your board in `Celio Relay/ESP32-S3` or `Celio Relay/ESP-32S`. The ESP-32S image uses the board's USB-to-serial port at 115200 baud.
 
 1. Close any Celio bridge or serial monitor that is open. Plug the board into your PC with a USB data cable.
 2. Open [Spacehuhn ESP Web Tool](https://esptool.spacehuhn.com/) in desktop Chrome or Edge. Click **Connect** and select the board's USB serial port.
@@ -132,7 +132,7 @@ The ARM7 sends the multiplayer commands over DS Wi-Fi to the ESP32, which relays
 
 ## Compatibility and test status
 
-The unchanged **1.2.1 runner** was verified on real **DSi and 3DS** hardware. A DS flashcart and TWiLight Menu++ both worked on each console. For 1.2.3, both packaged board models' Download Play senders and Celio relays were tested on real hardware. Penguin verified both ESP-32S modes.
+The unchanged **1.2.1 runner** was verified on real **DSi and 3DS** hardware. A DS flashcart and TWiLight Menu++ both worked on each console. For 1.2.3, both packaged board models' Download Play senders and Celio relays were tested on real hardware.
 
 For **1.2.0**, we tested Slot 2 on a DS Lite with **R4, DSpico, and DSTWO**. We also tested **TWiLight Menu++ on 3DS**. Other flashcarts may work if they can launch homebrew and provide an ARM7-compatible DLDI driver.
 

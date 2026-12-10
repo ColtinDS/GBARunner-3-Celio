@@ -1,3 +1,10 @@
+# GBARunner 3 Celio 1.2.3
+
+- Added a local Download Play builder for the original ESP32 / NodeMCU ESP-32S alongside the ESP32-S3 builder. Each model has its own folder under `Download Play`. The builders require the user's own GBA BIOS and legally dumped USA DS Download Station Volume 1; no generated sender or private input is distributed.
+- Added an original ESP-32S Celio relay image alongside the unchanged ESP32-S3 image. Each model has its own folder under `Celio Relay`; both merged images flash at `0x0`.
+- Penguin tested and verified both the ESP-32S Download Play sender and ESP-32S Celio relay on real hardware. Thank you, Penguin, for the hardware testing.
+- Kept the published 1.2.1 runner, Windows PC Bridge, and game settings unchanged.
+
 # GBARunner 3 Celio 1.2.2
 
 - Carried forward every file in the published 1.2.1 ZIP unchanged, including the runner, Windows PC Bridge, ESP32-S3 relay firmware, and Emerald settings. The runner file keeps its 1.2.1 name because it is the same binary.

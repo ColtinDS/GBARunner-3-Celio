@@ -4,4 +4,6 @@
 
 The builder does not contain a BIOS, Download Station dump, or compiled sender. `firmware/base/Sanitized-DSGBALink-Sender-Base.bin` retains the verified firmware program but has its embedded asset payload cleared. The patcher checks its hash before use. With the same generated assets, this clean base produces a byte-identical `.bin` to the original verified base. The `firmware/sender` tree also contains the sender firmware source, but this builder patches the included base rather than compiling that source with ESP-IDF.
 
-The clean local build produced an `.nds` and `.bin`. The user confirmed DS Download Play discovery with an earlier candidate from the same source. Transfer and runner boot have not been confirmed. The runner source is an earlier 1.2.0 baseline, not a demonstrated source match for the published 1.2.1 binary. The standard release files remain separate from this optional creator.
+The clean local ESP32-S3 build produced an `.nds` and `.bin`. The user confirmed DS Download Play discovery with an earlier candidate from the same source. Transfer and runner boot of this ESP32-S3 output have not been confirmed. The runner source is an earlier 1.2.0 baseline, not a demonstrated source match for the published 1.2.1 binary.
+
+For 1.2.3, model-specific ZIPs in `ESP32-S3` and `ESP-32S` provide standalone local builders. Extract the one for your board and follow its own README and BUILD.md. Penguin verified the ESP-32S Download Play sender on real hardware. Neither ZIP distributes a BIOS, Download Station dump, or generated sender.

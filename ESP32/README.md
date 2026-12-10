@@ -1,14 +1,9 @@
-# ESP32 relay setup
+# ESP32 firmware source and flashing
 
-Use the 1.2.1 relay with the unchanged 1.2.1 runner and PC bridge in the 1.2.2 release. The published ZIP includes one merged image: **`ESP32-S3 Firmware/CELIO RELAY NDS 1.2.1.bin`**. It is the same image distributed in 1.2.1. The optional Download Play source contains no sender firmware image.
+The 1.2.3 release ZIP has a **Celio Relay** folder with separate merged images for the ESP32-S3 and original ESP32 / NodeMCU ESP-32S. Select the image for your board from [Celio Relay](../Celio%20Relay/README.md) and flash it at address `0x0`. Use a USB data cable and close the PC Bridge or serial monitor before flashing.
 
-The repository contains relay sketch source for other Wi-Fi-capable ESP32 chips. Their compiled images are not in this release ZIP; see [BUILD.md](../BUILD.md#rebuild-the-esp32-sketch) if you build one locally.
+The ESP-32S relay uses the board's USB-to-serial port at 115200 baud. Penguin tested the original ESP-32S Celio relay on real hardware and verified it worked. The ESP32-S3 image is the unchanged relay distributed in 1.2.1. The repository's `ESP32/source/RubyCelioRelay` sketch also has build configurations for other ESP32 chips; those other models are not packaged as 1.2.3 images.
 
-Use the same ESP32-S3 port for flashing and for the bridge. Reflash boards that run older relay firmware: it could drop valid replies after a Wi-Fi check.
+For DS Download Play, see the separate [Download Play builders](../Download%20Play/README.md). The Download Play sender and Celio relay are different firmware images.
 
-1. Close the Celio bridge and any serial monitor. Plug the board into your PC with a USB data cable, using the same ESP32-S3 port for flashing and for the bridge.
-2. Open Spacehuhn ESP Web Tool in desktop Chrome or Edge. Click **Connect**, select your board's USB serial port, and confirm the connection. [Spacehuhn ESP Web Tool](https://esptool.spacehuhn.com/)
-3. In the firmware row, choose **`CELIO RELAY NDS 1.2.1.bin`** from **ESP32-S3 Firmware**. Set the flash address to **`0x0`**. If the site already shows the `0x` prefix beside the field, enter `0` in the field. The file is a merged image and uses one row.
-4. Click **Program** and wait for the tool to report completion. Close the flasher tab to release the port. If the board has not restarted, press **RESET** once. Then continue with the [Windows bridge setup](../README.md#3-start-the-windows-bridge).
-
-If the board does not appear in the connection list, check the USB data cable and look in **Device Manager → Ports (COM & LPT)** to identify it. If the board appears but will not connect, hold **BOOT**, tap **RESET**, release **BOOT**, and try **Connect** again. [Espressif ESP32-S3 serial setup guide](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/get-started/establish-serial-connection.html)
+To flash a merged image, open [Spacehuhn ESP Web Tool](https://esptool.spacehuhn.com/) in desktop Chrome or Edge, connect to the board's COM port, select the `.bin` for your model, enter `0x0` as the flash address, and click **Program**. Close the flasher tab and reset the board if needed. If the board does not connect, check the data cable and its port in Windows Device Manager.

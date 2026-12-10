@@ -4,14 +4,14 @@ The 1.2.3 release includes local Download Play builders for two board models:
 
 | Board | Builder | Output |
 | --- | --- | --- |
-| ESP32-S3 | [ESP32-S3 Download Play Builder.zip](ESP32-S3/ESP32-S3%20Download%20Play%20Builder.zip) | `DSGBALink-Sender-ESP32-S3.bin` and a flashcart sender `.nds` |
+| ESP32-S3 | [ESP32-S3 Download Play Builder.zip](ESP32-S3/ESP32-S3%20Download%20Play%20Builder.zip) | `DSGBALink-Sender-ESP32-S3.bin` |
 | Original ESP32 / NodeMCU ESP-32S | [ESP-32S Download Play Builder.zip](ESP-32S/ESP-32S%20Download%20Play%20Builder.zip) | `ESP-32S.bin` |
 
-Before using either builder, install [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) (Windows installer, 64-bit) and [devkitPro with Nintendo DS development tools](https://github.com/devkitPro/installer/releases) at `C:\devkitPro`. Extract the builder for your board and open its `Build-Windows.cmd`; you do not need to open Python or devkitPro yourself. The ESP32-S3 builder compiles its Download Play runner; the ESP-32S builder uses an included runner template.
+Both builders need Python installed on your Windows PC. If needed, get [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Extract the builder for your board and open its `Build-Windows.cmd`; you do not need to open Python yourself. Each builder uses an included runner template.
 
-Each builder needs your own 16 KiB GBA BIOS dump and legally dumped USA DS Download Station Volume 1. Neither input nor a generated sender is distributed. Both builders save a firmware `.bin` in `out` for flashing at address `0x0`; the ESP32-S3 builder also saves a `.nds` for a second DS with a flashcart. Follow the included README for your model.
+Each builder needs your own 16 KiB GBA BIOS dump and legally dumped USA DS Download Station Volume 1. Neither input nor a generated sender is distributed. Each builder saves one firmware `.bin` in `out` for flashing at address `0x0`. Follow the included README for your model.
 
-After building, open the [ESP Web Tool](https://esptool.spacehuhn.com/) in desktop Chrome or Edge, connect your board, select the generated `.bin`, set the address to `0x0`, and click **Program**.
+After building, open the [ESP Web Tool](https://esptool.spacehuhn.com/) in desktop Chrome or Edge. Click **Connect** and select the board's USB serial **COM port**; for ESP32-S3, make sure it is the port that appears when you plug in that board. Select the generated `.bin`, set the address to `0x0`, and click **Program**.
 
 Both board models' Download Play senders have been tested on real hardware. The standard flashcart or TWiLight Menu++ runner remains available independently of Download Play.
 

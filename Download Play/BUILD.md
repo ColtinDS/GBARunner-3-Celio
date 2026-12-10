@@ -1,18 +1,16 @@
 # Download Play build and source layout
 
-For the 1.2.3 setup, install [Python](https://www.python.org/downloads/release/python-3119/) and [devkitPro with Nintendo DS development tools](https://github.com/devkitPro/installer/releases) on your Windows PC. Extract the [builder ZIP for your board](README.md), then run its `Build-Windows.cmd`. The installed tools run through the builder; you do not need to open them yourself.
-
-The ESP32-S3 package compiles a Download Play runner with devkitPro. The original ESP-32S package uses an included runner template.
+Install [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) on your Windows PC, extract the [builder ZIP for your board](README.md), and open its `Build-Windows.cmd`. The builder uses Python for you; you do not need to edit source files or open a command prompt.
 
 | ESP32-S3 source | Role |
 | --- | --- |
-| `Build-Windows.cmd` and `build_gui.py` | Open the Windows builder and check your two selected files |
-| `create_senders.py` | Run the complete sender build |
-| `build.py` and `Tools/build_runners.sh` | Compile the Download Play runner with devkitPro and insert your BIOS |
-| `Tools/make_sender.py` | Create the sender from your Download Station dump and compiled runner |
+| `Build-Windows.cmd` and `build_gui.py` | Open the Windows builder and check your BIOS and Download Station files |
+| `create_senders.py` | Fill the included runner template, create temporary sender assets, and save only the ESP32-S3 `.bin` |
+| `runner/template/GBARunner3-Celio-DownloadPlay-template.nds` | BIOS-free Download Play runner template checked before each build |
+| `Tools/make_sender.py` | Create the temporary sender from your Download Station dump |
 | `firmware/sender/prepare_assets.py` | Pack the files served over Download Play |
 | `Tools/patch_esp32_sender.py` | Fill the sanitized ESP32-S3 firmware base and check its image checksum and hash |
 
-The default ESP32-S3 build saves `DSGBALink-Sender-ESP32-S3.bin` and `GBARunner3-Celio-Sender.nds` in `out`. Flash the `.bin` to the ESP32-S3; the `.nds` is for a second DS with a flashcart. The ESP-32S builder saves `ESP-32S.bin` in its own `out` folder.
+The ESP32-S3 builder does not compile its runner or the ESP32 firmware during the normal Windows build. The retained runner and firmware source trees are for developers inspecting the project. The original ESP-32S builder also uses an included runner template and saves one `.bin`.
 
-Neither builder ZIP contains your BIOS, Download Station dump, or a generated sender. Keep the generated files private. The ESP32-S3 builder patches its included sanitized firmware base; it does not compile ESP32 firmware with ESP-IDF. Flash the generated `.bin` with the [ESP Web Tool](https://esptool.spacehuhn.com/) at address `0x0`.
+Neither builder ZIP contains your BIOS, Download Station dump, or a generated sender. Keep the generated `out` file private. To flash the ESP32-S3 `.bin`, open the [ESP Web Tool](https://esptool.spacehuhn.com/), click **Connect**, choose the ESP32-S3's USB serial **COM port**, set address `0x0`, and click **Program**.

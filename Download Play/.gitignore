@@ -23,6 +23,7 @@ firmware/sender*/main/assets.json
 
 # Local input dumps and personalized sender images
 *.[nN][dD][sS]
+!runner/template/GBARunner3-Celio-DownloadPlay-template.nds
 *.[gG][bB][aA]
 *.[sS][rR][lL]
 *.[bB][iI][nN]

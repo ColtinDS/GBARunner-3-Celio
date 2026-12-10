@@ -90,7 +90,7 @@ Choose the firmware for your board in `Celio Relay/ESP32-S3` or `Celio Relay/ESP
 3. Choose the `.bin` for your board from the **Celio Relay** folder. Set the address to `0x0`. If the page already shows `0x` beside the address box, type `0`. Click **Program** and wait for it to finish.
 4. Close the flasher tab so the PC Bridge can use the port. If the board has not restarted, press **RESET** once.
 
-If the board does not appear or connect, see the [ESP32 setup guide](ESP32/README.md).
+If the board does not appear or connect, see the [Celio relay flashing guide](<Celio Relay/README.md>).
 
 ## 3. Start the Windows bridge
 
@@ -132,7 +132,7 @@ The ARM7 sends the multiplayer commands over DS Wi-Fi to the ESP32, which relays
 
 ## Compatibility and test status
 
-The unchanged **1.2.1 runner** was verified on real **DSi and 3DS** hardware. A DS flashcart and TWiLight Menu++ both worked on each console. For 1.2.3, Penguin verified both the ESP-32S Download Play sender and ESP-32S Celio relay on real hardware. The ESP32-S3 Download Play builder has no equivalent hardware confirmation.
+The unchanged **1.2.1 runner** was verified on real **DSi and 3DS** hardware. A DS flashcart and TWiLight Menu++ both worked on each console. For 1.2.3, both packaged board models' Download Play senders and Celio relays were tested on real hardware. Penguin verified both ESP-32S modes.
 
 For **1.2.0**, we tested Slot 2 on a DS Lite with **R4, DSpico, and DSTWO**. We also tested **TWiLight Menu++ on 3DS**. Other flashcarts may work if they can launch homebrew and provide an ARM7-compatible DLDI driver.
 

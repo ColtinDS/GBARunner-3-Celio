@@ -7,6 +7,13 @@ Choose the folder for your ESP32 model. Flash the firmware for your board at `0x
 | ESP32-S3 | [CELIO RELAY NDS 1.2.1 ESP32-S3.bin](ESP32-S3/CELIO%20RELAY%20NDS%201.2.1%20ESP32-S3.bin) |
 | Original ESP32 / NodeMCU ESP-32S | [CELIO RELAY NDS 1.2.1 ESP-32S.bin](ESP-32S/CELIO%20RELAY%20NDS%201.2.1%20ESP-32S.bin) |
 
-The ESP-32S firmware uses the board's USB-to-serial connection at 115200 baud. Penguin tested the ESP-32S Celio relay on real hardware and verified it worked.
+Both board models' Celio relays have been tested on real hardware. The ESP-32S firmware uses the board's USB-to-serial connection at 115200 baud; Penguin verified that relay on real hardware.
 
-See the [flashing guide](../ESP32/README.md) and [PC Bridge quick start](../PC%20Bridge/README.md). The [Download Play sender](../Download%20Play/README.md) is a separate firmware image.
+## Flash the relay
+
+1. Close the PC Bridge and any serial monitor. Connect your board to the PC with a USB data cable.
+2. Open [Spacehuhn ESP Web Tool](https://esptool.spacehuhn.com/) in desktop Chrome or Edge and connect to the board's COM port.
+3. Select the `.bin` from the folder for your board, enter `0x0` as the flash address, and click **Program**.
+4. Close the flasher tab and reset the board if it does not restart on its own. Then open the [PC Bridge](../PC%20Bridge/README.md).
+
+The [Download Play sender](../Download%20Play/README.md) is separate firmware. Use a second board or reflash one board when switching modes.

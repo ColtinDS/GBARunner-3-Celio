@@ -9,7 +9,7 @@ The 1.2.3 release includes local Download Play builders for two board models:
 
 Extract the builder for your board and follow its included README. Each builder needs your own 16 KiB GBA BIOS dump and legally dumped USA DS Download Station Volume 1. Neither input nor a generated sender is distributed. The builders use the local Windows devkitPro installation and produce firmware to flash at address `0x0`.
 
-Penguin tested the original ESP-32S Download Play sender on real hardware and verified it worked. The ESP32-S3 builder has built locally; its generated output has not been confirmed by the same test. The standard flashcart or TWiLight Menu++ runner remains available independently of Download Play.
+Both board models' Download Play senders have been tested on real hardware. Penguin tested and verified the original ESP-32S sender. The standard flashcart or TWiLight Menu++ runner remains available independently of Download Play.
 
 After downloading the runner, Celio connectivity requires a board running the separate [Celio relay firmware](../Celio%20Relay/README.md). A single ESP32 board must be reflashed between sender and relay modes, or use a second board.
 

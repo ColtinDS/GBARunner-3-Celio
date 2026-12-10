@@ -155,7 +155,7 @@ Local tests confirmed that Celio hooks install on both 1.0.0 runners for retail 
 
 ## Source and build status
 
-In the repository, `Source/Runner` is the earlier 1.2.0 source baseline. Its rebuild script still identifies its output as 1.2.0; it does not reproduce the unchanged 1.2.1 binary in this release. The repository retains the ESP32-S3 creator source, and the two Download Play builder ZIPs contain their own source and build instructions. See the [repository build notes](https://github.com/ColtinDS/GBARunner-3-Celio/blob/main/BUILD.md) and the [Download Play guide](<Download Play/README.md>).
+In the repository, `Source/Runner` is the earlier 1.2.0 source baseline. Its rebuild script still identifies its output as 1.2.0; it does not reproduce the unchanged 1.2.1 binary in this release. The repository retains the ESP32-S3 creator source, and the two Download Play builder ZIPs contain their own source and build instructions. See the [source map and build notes](https://github.com/ColtinDS/GBARunner-3-Celio/blob/main/BUILD.md) to find the runner, Download Play builders, Celio relay sketch, and PC Bridge. The [Download Play guide](<Download Play/README.md>) starts with the builder for each board.
 
 ## AI assistance
 

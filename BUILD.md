@@ -4,6 +4,18 @@ The 1.2.3 release ZIP keeps the published 1.2.1 NDS, bridge, and settings unchan
 
 The single runner source is in `Source/Runner`. It includes the ARM7, ARM9, bootstrap, and bundled libtwl components. The build uses the project-local libnds 1.8.3 in `Source/libnds-1.8.3`.
 
+## Find the right source
+
+| What you want to inspect | Start here |
+| --- | --- |
+| Standard DS runner | `Source/Runner` (the earlier 1.2.0 source baseline) |
+| ESP32-S3 Download Play builder | `Download Play/Build-Windows.cmd`, then `build_gui.py` and `create_senders.py` |
+| Original ESP-32S Download Play builder | `Download Play/ESP-32S/ESP-32S Download Play Builder.zip` |
+| Celio relay firmware | `ESP32/source/RubyCelioRelay/RubyCelioRelay.ino` |
+| Windows bridge | `PC Bridge/bridge.py` and `PC Bridge/README.md` |
+
+The two Download Play builder ZIPs contain their own README and BUILD.md. Start with those guides when building a sender. `Celio Relay` contains the firmware files to flash; `ESP32/source` contains the relay sketch.
+
 ## Nintendo DS runner
 
 From this folder in devkitPro MSYS2 Bash, run the script and pass an absolute build output path without spaces. It creates a fresh subdirectory, saves `GBARunner 3 Celio 1.2.0.nds` there, and prints its SHA-256 hash.

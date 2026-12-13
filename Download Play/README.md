@@ -1,6 +1,6 @@
 # DS Download Play builders
 
-The 1.2.4 release includes local Download Play builders for two board models. The ESP32-S3 builder addresses an intermittent failure at 100% in HaxxStation:
+The 1.2.4 release includes local Download Play builders for two board models. The ESP32-S3 builder addresses a rare failure at 100% in HaxxStation:
 
 | Board | Builder | Output |
 | --- | --- | --- |

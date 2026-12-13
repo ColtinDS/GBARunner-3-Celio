@@ -1,6 +1,6 @@
 # GBARunner 3 Celio 1.2.4
 
-- Fixed an intermittent ESP32-S3 DS Download Play failure at 100% in HaxxStation. The updated S3 builder uses your own GBA BIOS and USA DS Download Station Volume 1 dump.
+- Fixed a rare ESP32-S3 DS Download Play failure at 100% in HaxxStation. The updated S3 builder uses your own GBA BIOS and USA DS Download Station Volume 1 dump.
 - This hotfix updates the ESP32-S3 Download Play builder. The ESP-32S builder and Celio relay images are unchanged.
 - Planned for 1.2.5: ESP32-S2, ESP32-C3, ESP32-C5, and ESP32-C6 support, expected by January 15, 2027. No further major updates or additions are planned after 1.2.5.
 

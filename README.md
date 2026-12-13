@@ -85,7 +85,7 @@ The `Download Play` folder has an ESP32-S3 builder and an ESP-32S builder. Extra
 
 On a DS or DS Lite, open **DS Download Play**, select **HaxxStation**, then select **GBARunner3** from the Download Station menu and confirm the download. The builder puts your BIOS into this downloaded runner. If using a physical GBA cartridge, power off the console before inserting it. The SD-card setup in step 1 is for launching the ready-to-use `.nds` from a flashcart or TWiLight Menu++.
 
-If the DS connection keeps dropping with an ESP32-S3 sender, check how the board was flashed. Two testers saw persistent drops and then flashed through their boards' **COM / USB-to-UART** USB-C connector, selecting that connector's COM port on the flashing website. If your board has two USB-C connectors, try that connector for flashing. Once flashed through the COM connector, either USB-C connector can power the board.
+If the DS connection keeps dropping after flashing an ESP32-S3 board with two USB-C ports, reflash the same `.bin` through the other USB-C port—the one you did not use for the first flash. Once flashed, either USB-C port can power the board.
 
 ## 2. Flash the Celio relay
 

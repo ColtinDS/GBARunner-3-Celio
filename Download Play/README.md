@@ -15,7 +15,7 @@ After building, open the [ESP Web Tool flashing website](https://esptool.spacehu
 
 On a DS or DS Lite, open **DS Download Play**, select **HaxxStation**, then select **GBARunner3** from the Download Station menu and confirm the download. The builder puts your BIOS into the downloaded runner; a physical Slot 2 GBA cartridge supplies the game when no SD card is available. Power off the console before inserting the cartridge.
 
-If the DS connection keeps dropping with an ESP32-S3 sender, check how the board was flashed. Two testers saw persistent drops and then flashed through their boards' **COM / USB-to-UART** USB-C connector, selecting that connector's COM port on the flashing website. If your board has two USB-C connectors, try that connector for flashing. Once flashed through the COM connector, either USB-C connector can power the board.
+If the DS connection keeps dropping after flashing an ESP32-S3 board with two USB-C ports, reflash the same `.bin` through the other USB-C port—the one you did not use for the first flash. Once flashed, either USB-C port can power the board.
 
 Both board models' Download Play senders have been tested on real hardware. The standard flashcart or TWiLight Menu++ runner remains available independently of Download Play.
 

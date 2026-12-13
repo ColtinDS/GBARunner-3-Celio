@@ -11,6 +11,7 @@
 - Added Celio Relay support for the original ESP-32S. Select its firmware from `Celio Relay/ESP-32S`. Flash it to your ESP-32 with the [ESP Web Tool](https://esptool.spacehuhn.com/).
 - Both board models' Download Play senders and Celio relays were tested on real hardware. Penguin verified both ESP-32S modes. Thank you, Penguin, for the hardware testing.
 - Clarified the source map and Windows builder steps, including the instructions inside both Download Play builder ZIPs.
+- On ESP32-S3 boards with two USB-C ports, persistent DS Download Play drops after flashing may be resolved by reflashing the same `.bin` through the other USB-C port. Either port can power the board afterward.
 
 # GBARunner 3 Celio 1.2.2
 

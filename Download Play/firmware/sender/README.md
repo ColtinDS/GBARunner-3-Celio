@@ -44,6 +44,11 @@ asset payload cleared and contains no BIOS or Download Station dump.
 3. When the Download Station menu opens, pick the GBARunner3 entry and
    confirm the download.
 
+Restart the ESP32-S3 sender between Download Play attempts, whether the
+previous attempt succeeded or failed. In 1.2.4, it may take several attempts
+for GBARunner3 to launch. Restart the sender before each retry; reliability
+is still being fine-tuned for future hotfixes.
+
 With ESP-IDF 5.5.6 installed, run `idf.py -p COM8 monitor` from this firmware
 project folder to view the log (replace `COM8` with your board's port). It
 prints one status line per state change and every 2 s. The states

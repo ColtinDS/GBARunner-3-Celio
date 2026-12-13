@@ -6,7 +6,7 @@ Play Pokémon solo or use Celio for **2–4 player** link sessions on a Nintendo
 
 Download Play and Celio Relay support the ESP32-S3 and original ESP32 / NodeMCU ESP-32S. Both features were tested on real hardware with each board model.
 
-ESP32-S2, ESP32-C3, ESP32-C5, and ESP32-C6 support is planned for **1.2.5**, expected by **January 15, 2027**. No further major updates or additions are planned after 1.2.5.
+ESP32-S2, ESP32-C3, ESP32-C5, and ESP32-C6 support is planned for **1.3.0**, expected by **January 15, 2027**. No further major updates or additions are planned after 1.3.0.
 
 Download Play uses a [local builder](<Download Play/README.md>) for your board and requires your own GBA BIOS and legally dumped USA DS Download Station Volume 1. The release does not distribute either input or a generated sender. The standard runner continues to launch from a flashcart or TWiLight Menu++.
 
@@ -84,6 +84,8 @@ The picker appears on direct launch without a cartridge. Use the **D-Pad** to mo
 The `Download Play` folder has an ESP32-S3 builder and an ESP-32S builder. Extract the ZIP for your model, provide your own GBA BIOS and legally dumped USA DS Download Station Volume 1, and follow the included builder README. Flash the generated sender `.bin` to your ESP32 using the [ESP Web Tool flashing website](https://esptool.spacehuhn.com/); the builder README has the steps for your board. The sender firmware and Celio relay are separate; use two boards or reflash one board after the download. See the [Download Play guide](<Download Play/README.md>).
 
 On a DS or DS Lite, open **DS Download Play**, select **HaxxStation**, then select **GBARunner3** from the Download Station menu and confirm the download. The builder puts your BIOS into this downloaded runner. If using a physical GBA cartridge, power off the console before inserting it. The SD-card setup in step 1 is for launching the ready-to-use `.nds` from a flashcart or TWiLight Menu++.
+
+**Restart the ESP32 sender between Download Play attempts**, whether the previous attempt succeeded or failed. In 1.2.4, it may take several attempts for GBARunner3 to launch. Restart the sender before each retry; Download Play reliability is still being fine-tuned for future hotfixes.
 
 If the DS connection keeps dropping after flashing an ESP32-S3 board with two USB-C ports, reflash the same `.bin` through the other USB-C port—the one you did not use for the first flash. Once flashed, either USB-C port can power the board.
 

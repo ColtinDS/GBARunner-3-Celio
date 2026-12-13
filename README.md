@@ -1,10 +1,12 @@
 # GBARunner 3 Celio
 
-**[Download GBARunner 3 Celio 1.2.3 (ZIP)](https://github.com/ColtinDS/GBARunner-3-Celio/releases/download/v1.2.3/GBARunner3.Celio1.2.3.zip)**
+**[Download GBARunner 3 Celio 1.2.4 (ZIP)](https://github.com/ColtinDS/GBARunner-3-Celio/releases/download/v1.2.4/GBARunner3.Celio1.2.4.zip)**
 
 Play Pokémon solo or use Celio for **2–4 player** link sessions on a Nintendo DS, DS Lite, DSi, 2DS, or 3DS. GBARunner 3 Celio supports all original retail revisions of Pokémon Ruby, Sapphire, Emerald, FireRed, and LeafGreen.
 
-Version **1.2.3** adds Download Play and Celio Relay support for the **original ESP32 / NodeMCU ESP-32S**. Both features have board-specific folders for ESP32-S3 and ESP-32S, and both were tested on real hardware with each board model.
+Version **1.2.4** fixes an intermittent ESP32-S3 DS Download Play failure at the end of the HaxxStation transfer. Download Play and Celio Relay support the ESP32-S3 and original ESP32 / NodeMCU ESP-32S. Both features were tested on real hardware with each board model.
+
+ESP32-S2, ESP32-C3, ESP32-C5, and ESP32-C6 support is planned for **1.2.5**, expected by **January 15, 2027**. No further major updates or additions are planned after 1.2.5.
 
 Download Play uses a [local builder](<Download Play/README.md>) for your board and requires your own GBA BIOS and legally dumped USA DS Download Station Volume 1. The release does not distribute either input or a generated sender. The standard runner continues to launch from a flashcart or TWiLight Menu++.
 

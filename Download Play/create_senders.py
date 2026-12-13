@@ -18,9 +18,9 @@ import build
 ROOT = Path(__file__).resolve().parent
 BASE = ROOT / "firmware/base/Sanitized-DSGBALink-Sender-Base.bin"
 TEMPLATE = ROOT / "runner/template/GBARunner3-Celio-DownloadPlay-template.nds"
-TEMPLATE_SHA256 = "94267b0609099d55dc4d9a9c19e371a98847f9a6152506296ea26e08d7661894"
+TEMPLATE_SHA256 = "a1cfa4ed4eb04414f192644f0c0a51959337ca83a3053ec73a2f82f2286147b7"
 OUTPUT = ROOT / "out/DSGBALink-Sender-ESP32-S3.bin"
-REFERENCE_SHA256 = "025fb124eba4fd4fc25925caab3d74353480652e57b65bdaf52dfade110d38e8"
+REFERENCE_SHA256 = "c58e7a4d8810d58875ee01f8b6991f040568dfff518ac6b1fa23a0de22d3c35f"
 
 
 def create(bios: Path, station: Path) -> Path:
@@ -50,7 +50,7 @@ def create(bios: Path, station: Path) -> Path:
         digest = hashlib.sha256(staged.read_bytes()).hexdigest()
         if digest != REFERENCE_SHA256:
             raise RuntimeError(
-                f"Output differs from the hardware-tested S3 image: {digest}. "
+                f"Output differs from the known-working S3 image: {digest}. "
                 "The previous out/DSGBALink-Sender-ESP32-S3.bin, if any, was not replaced.")
         # A failed build must not replace an earlier successful output.
         OUTPUT.parent.mkdir(parents=True, exist_ok=True)

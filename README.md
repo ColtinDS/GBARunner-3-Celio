@@ -4,7 +4,7 @@
 
 Play Pokémon solo or use Celio for **2–4 player** link sessions on a Nintendo DS, DS Lite, DSi, 2DS, or 3DS. GBARunner 3 Celio supports all original retail revisions of Pokémon Ruby, Sapphire, Emerald, FireRed, and LeafGreen.
 
-Version **1.2.4** fixes a rare ESP32-S3 DS Download Play failure at the end of the HaxxStation transfer. Download Play and Celio Relay support the ESP32-S3 and original ESP32 / NodeMCU ESP-32S. Both features were tested on real hardware with each board model.
+Download Play and Celio Relay support the ESP32-S3 and original ESP32 / NodeMCU ESP-32S. Both features were tested on real hardware with each board model.
 
 ESP32-S2, ESP32-C3, ESP32-C5, and ESP32-C6 support is planned for **1.2.5**, expected by **January 15, 2027**. No further major updates or additions are planned after 1.2.5.
 

@@ -1,34 +1,34 @@
 # Build notes for GBARunner 3 Celio 1.2.4
 
-The 1.2.4 release ZIP includes the ready-to-use runner, Windows bridge, ESP32-S3 and original ESP-32S Download Play builders, and Celio relay firmware. Both Download Play builders use an included BIOS-free template, need your local BIOS and Download Station dump, and save one ESP32 `.bin`. See [Download Play/BUILD.md](<Download Play/BUILD.md>). Developer builds of the standard runner are a separate process: this source includes changes committed for 1.2.1, but a fresh build does not reproduce the published binary.
+The 1.2.4 release ZIP includes the ready-to-use runner, Windows bridge, ESP32-S3 and original ESP-32S Download Play builders, and Celio relay firmware. Both Download Play builders use an included BIOS-free template, need your local BIOS and Download Station dump, and save one ESP32 `.bin`. See [Download Play/BUILD.md](<Download Play/BUILD.md>). The runner source includes Shinygati's 1.2.1 changes.
 
-The single runner source is in `Source/Runner`. It includes the ARM7, ARM9, bootstrap, and bundled libtwl components. The build uses the project-local libnds 1.8.3 in `Source/libnds-1.8.3`.
+The runner code is in `Runner/GBARunner3`. It includes the ARM7, ARM9, bootstrap, and bundled libtwl components. The developer build uses the project-local libnds 1.8.3 in `Runner/libnds-1.8.3`.
 
 ## Find the right source
 
 | What you want to inspect | Start here |
 | --- | --- |
-| Standard DS runner | `Source/Runner` (includes 1.2.1 changes; rebuild is not verified to match the release) |
+| Standard DS runner | `Runner/GBARunner3` (includes Shinygati's 1.2.1 changes) |
 | ESP32-S3 Download Play builder | `Download Play/Build-Windows.cmd`, then `build_gui.py` and `create_senders.py` |
 | Original ESP-32S Download Play builder | `Download Play/ESP-32S/ESP-32S Download Play Builder.zip` |
-| Celio relay firmware | `ESP32/source/RubyCelioRelay/RubyCelioRelay.ino` |
+| Celio relay firmware | `Celio Relay/CelioRelay/CelioRelay.ino` |
 | Windows bridge | `PC Bridge/bridge.py` and `PC Bridge/README.md` |
 
-The two Download Play builder ZIPs contain their own README and BUILD.md. Start with those guides when building a sender. `Celio Relay` contains the firmware files to flash; `ESP32/source` contains the relay sketch.
+The two Download Play builder ZIPs contain their own README and BUILD.md. Start with those guides when building a sender. `Celio Relay` contains both the firmware files to flash and the relay sketch.
 
 ## Nintendo DS runner source
 
-The release ZIP already includes the ready-to-use `.nds`. `Source/Runner` is retained for source inspection. Its current rebuild process has not been verified to reproduce the released binary.
+The release ZIP already includes the ready-to-use `.nds`. `Runner/GBARunner3` contains its 1.2.1 source changes. For a separate local developer build, run `bash Runner/rebuild.sh /c/nds-build` from devkitPro MSYS2 Bash. The script creates `GBARunner3-Celio-source-build.nds` in a new output folder.
 
 ## ESP32 firmware
 
-To install the included firmware images, follow the [ESP32 setup guide](ESP32/README.md).
+To install the included firmware images, follow the [Celio relay guide](<Celio Relay/README.md>).
 
 ### Rebuild the ESP32 sketch
 
-The sketch is in ESP32/source/RubyCelioRelay and builds for every ESP32 chip with Wi-Fi. Use Arduino CLI with Espressif ESP32 core 3.3.12, run from the repository root, and pick the board line for your chip:
+The sketch is in `Celio Relay/CelioRelay`. The board settings below cover the listed ESP32 models. Use Arduino CLI with Espressif ESP32 core 3.3.12 from the repository root, and pick the board line for your chip:
 
-    arduino-cli compile --fqbn <board> --output-dir .\esp32-build .\ESP32\source\RubyCelioRelay
+    arduino-cli compile --fqbn <board> --output-dir .\esp32-build ".\Celio Relay\CelioRelay"
 
 | Firmware file | `<board>` |
 | --- | --- |
@@ -39,7 +39,7 @@ The sketch is in ESP32/source/RubyCelioRelay and builds for every ESP32 chip wit
 | ESP32-C5 UART / USB | `esp32:esp32:esp32c5:FlashMode=dio,FlashSize=4M,CDCOnBoot=default` / `...,CDCOnBoot=cdc` |
 | ESP32-C6 UART / USB | `esp32:esp32:esp32c6:FlashMode=dio,FlashSize=4M,CDCOnBoot=default` / `...,CDCOnBoot=cdc` |
 
-UART builds talk on the chip's serial pins, which a USB-to-serial chip carries to the PC. USB builds talk on the chip's own USB port. The merged flash image is RubyCelioRelay.ino.merged.bin in the build output; rename it to match the table and flash it with the [ESP Web Tool](https://esptool.spacehuhn.com/) at address `0x0`.
+UART builds talk on the chip's serial pins, which a USB-to-serial chip carries to the PC. USB builds talk on the chip's own USB port. The merged flash image is `CelioRelay.ino.merged.bin` in the build output; flash it with the [ESP Web Tool](https://esptool.spacehuhn.com/) at address `0x0`.
 
 ## Windows browser bridge
 

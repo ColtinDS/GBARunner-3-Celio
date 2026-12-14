@@ -29,7 +29,7 @@ scratch="$(mktemp -d "$out/celio-runner-XXXXXX")"
 echo "Build directory $scratch"
 export TMPDIR="$scratch"
 mkdir "$scratch/Runner" "$scratch/libnds-1.8.3"
-cp -R "$source_dir/Runner/." "$scratch/Runner"
+cp -R "$source_dir/GBARunner3/." "$scratch/Runner"
 cp -R "$source_dir/libnds-1.8.3/." "$scratch/libnds-1.8.3"
 code="$scratch/Runner/code"
 legacy="$scratch/libnds-1.8.3"
@@ -40,8 +40,8 @@ make "${args[@]}" CPPFLAGS=-DGBAR3_S3_WIFI_TEST checkcorearm9
 make "${args[@]}" CPPFLAGS=-DGBAR3_S3_WIFI_TEST checkarm7
 make "${args[@]}" 'LD=arm-none-eabi-g++ -Wl,-u,_dldi_start' checkarm9
 
-nds="$scratch/GBARunner 3 Celio 1.2.0.nds"
+nds="$scratch/GBARunner3-Celio-source-build.nds"
 ndstool -c "$nds" -7 "$code/core/arm7/GBARunner3.elf" \
     -9 "$code/bootstrap/arm9/GBARunner3.elf" \
-    -b "$legacy/icon.bmp" "GBARunner 3 Celio 1.2.0;Slot 2 cart or SD ROM;Celio link"
+    -b "$legacy/icon.bmp" "GBARunner 3 Celio;Source build;Celio link"
 sha256sum "$nds"

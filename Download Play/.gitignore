@@ -29,4 +29,3 @@ firmware/sender*/main/assets.json
 *.[bB][iI][nN]
 !firmware/base/Sanitized-DSGBALink-Sender-Base.bin
 !runner/libnds-1.8.3/source/arm9/default_font.bin
-!Source/libnds-1.8.3/source/arm9/default_font.bin

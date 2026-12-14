@@ -9,6 +9,8 @@ Choose the folder for your ESP32 model. Flash its firmware with the [ESP Web Too
 
 Both board models' Celio relays have been tested on real hardware. The ESP-32S firmware uses the board's USB-to-serial connection at 115200 baud.
 
+The relay source is the [CelioRelay Arduino sketch](CelioRelay/CelioRelay.ino), with its protocol definitions in [RubyWire.h](CelioRelay/RubyWire.h). The 1.2.4 ZIP packages ready-to-flash images for ESP32-S3 and ESP-32S; the sketch also has build configurations for other ESP32 models. See the [build guide](../BUILD.md) for developer build commands.
+
 ## Flash the relay
 
 1. Close the PC Bridge and any serial monitor. Connect your board to the PC with a USB data cable.

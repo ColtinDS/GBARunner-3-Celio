@@ -85,7 +85,7 @@ The release ZIP's `Download Play` folder has `ESP-32S3` and `ESP-32` subfolders.
 
 On a DS or DS Lite, open **DS Download Play**, select **HaxxStation**, then select **GBARunner3** from the Download Station menu and confirm the download. The builder puts your BIOS into this downloaded runner. If using a physical GBA cartridge, power off the console before inserting it. The SD-card setup in step 1 is for launching the ready-to-use `.nds` from a flashcart or TWiLight Menu++.
 
-Restart the ESP32 sender before starting another Download Play session.
+Restart the Download Play sender before starting another Download Play session.
 
 If an ESP32-S3 board has two USB-C ports, use the port labeled **COM** when flashing the sender `.bin`. After flashing, either USB-C port can power the board.
 

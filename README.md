@@ -1,6 +1,6 @@
 # GBARunner 3 Celio
 
-**[Download GBARunner 3 Celio 1.2.4 (ZIP)](https://github.com/ColtinDS/GBARunner-3-Celio/releases/download/v1.2.4/GBARunner3.Celio1.2.4.zip)**
+**[Download GBARunner 3 Celio 1.2.5 (ZIP)](https://github.com/ColtinDS/GBARunner-3-Celio/releases/download/v1.2.5/GBARunner3.Celio1.2.5.zip)**
 
 Play Pokémon solo or use Celio for **2–4 player** link sessions on a Nintendo DS, DS Lite, DSi, 2DS, or 3DS. GBARunner 3 Celio supports all original retail revisions of Pokémon Ruby, Sapphire, Emerald, FireRed, and LeafGreen.
 
@@ -15,7 +15,7 @@ Download Play uses a [local builder](<Download Play/README.md>) for your board a
 - To launch the ready-to-use `.nds`, use a compatible DS flashcart or TWiLight Menu++. On a DS or DS Lite, optional DS Download Play can launch the runner without either; a physical GBA cartridge in Slot 2 supplies the game when no SD card is available.
 - For Celio, you need an internet-connected Windows PC, an ESP32-S3 or original ESP-32S board, and a USB data cable. Choose the relay image for your board.
 - For a link session, each player needs a Celio-capable setup. For Multi Battle, use four players on the same supported Pokémon title, with Celio clients or adapters that support four seats.
-- Both optional Download Play builders need Python installed on your Windows PC. If needed, get [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Then open your model's `Build-Windows.cmd`, select your files, and click **Build**; you do not need to open Python yourself. The ready-to-use runner and relay firmware are already built.
+- Both optional Download Play builders need Python installed on your Windows PC. If needed, get [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Then open your model's `Build with my files.cmd` and select your files; you do not need to open Python yourself. The ready-to-use runner and relay firmware are already built.
 
 In Windows, right-click the ZIP, select **Extract All**, and open the extracted folder. Keep the files inside **PC Bridge** together.
 
@@ -28,7 +28,7 @@ In Windows, right-click the ZIP, select **Extract All**, and open the extracted 
 | `_nds\TWiLightMenu\emulators\GBARunner3.nds` | The same runner under the name TWiLight Menu++ looks for | Root of the SD card, **only if you use TWiLight Menu++** |
 | `Celio Relay\` | Relay images in separate ESP32-S3 and ESP-32S folders | Stays on your PC; flash the image for your board in step 2 |
 | `PC Bridge\` | The Windows bridge | Stays on your PC; run it in step 3 |
-| `Download Play\` | Local builders in separate ESP32-S3 and ESP-32S folders | Keep it on your PC; see its README before using it |
+| `Download Play\` | Local builders in separate ESP-32S3 and ESP-32 folders | Keep it on your PC; see its README before using it |
 
 ## 1. Set up the SD card
 
@@ -64,7 +64,7 @@ SD card
 
 ### DS and DS Lite with a Slot 2 cartridge
 
-Insert the GBA cartridge with the console powered off, then open the `.nds` from your flashcart menu. The runner boots the cartridge and uses its save. If the flashcart menu has trouble launching it on DS Lite, open the same `.nds` through **TWiLight Menu++** with the cartridge inserted.
+Insert the GBA cartridge with the console powered off, then open the `.nds` from your flashcart menu. You can also launch the runner through **DS Download Play** using the [ESP32 sender builder](<Download Play/README.md>). The runner boots the cartridge and uses its save. If the flashcart menu has trouble launching it on DS Lite, open the same `.nds` through **TWiLight Menu++** with the cartridge inserted.
 
 Hold **SELECT** while the runner starts to open the game picker with a cartridge inserted. The cartridge appears as the first entry.
 
@@ -81,13 +81,13 @@ The picker appears on direct launch without a cartridge. Use the **D-Pad** to mo
 
 ### Optional DS Download Play
 
-The `Download Play` folder has an ESP32-S3 builder and an ESP-32S builder. Extract the ZIP for your model, provide your own GBA BIOS and legally dumped USA DS Download Station Volume 1, and follow the included builder README. Flash the generated sender `.bin` to your ESP32 using the [ESP Web Tool flashing website](https://esptool.spacehuhn.com/); the builder README has the steps for your board. The sender firmware and Celio relay are separate; use two boards or reflash one board after the download. See the [Download Play guide](<Download Play/README.md>).
+The release ZIP's `Download Play` folder has `ESP-32S3` and `ESP-32` subfolders. Extract the builder ZIP in the folder for your model, provide your own GBA BIOS and legally dumped USA DS Download Station Volume 1, and follow the included builder README. Flash the generated sender `.bin` to your ESP32 using the [ESP Web Tool flashing website](https://esptool.spacehuhn.com/); the builder README has the steps for your board. The sender firmware and Celio relay are separate; use two boards or reflash one board after the download. See the [Download Play guide](<Download Play/README.md>).
 
 On a DS or DS Lite, open **DS Download Play**, select **HaxxStation**, then select **GBARunner3** from the Download Station menu and confirm the download. The builder puts your BIOS into this downloaded runner. If using a physical GBA cartridge, power off the console before inserting it. The SD-card setup in step 1 is for launching the ready-to-use `.nds` from a flashcart or TWiLight Menu++.
 
-**Restart the ESP32 sender between Download Play attempts**, whether the previous attempt succeeded or failed. In 1.2.4, it may take several attempts for GBARunner3 to launch. Restart the sender before each retry; Download Play reliability is still being fine-tuned for future hotfixes.
+Restart the ESP32 sender before starting another Download Play session.
 
-If the DS connection keeps dropping after flashing an ESP32-S3 board with two USB-C ports, reflash the same `.bin` through the other USB-C port—the one you did not use for the first flash. Once flashed, either USB-C port can power the board.
+If an ESP32-S3 board has two USB-C ports, use the port labeled **COM** when flashing the sender `.bin`. After flashing, either USB-C port can power the board.
 
 ## 2. Flash the Celio relay
 

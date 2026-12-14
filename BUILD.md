@@ -1,6 +1,6 @@
-# Build notes for GBARunner 3 Celio 1.2.4
+# Build notes for GBARunner 3 Celio 1.2.5
 
-The 1.2.4 release ZIP includes the ready-to-use runner, Windows bridge, ESP32-S3 and original ESP-32S Download Play builders, and Celio relay firmware. Both Download Play builders use an included BIOS-free template, need your local BIOS and Download Station dump, and save one ESP32 `.bin`. See [Download Play/BUILD.md](<Download Play/BUILD.md>). The runner source includes Shinygati's 1.2.1 changes.
+The 1.2.5 release ZIP includes the unchanged ready-to-use runner, Windows bridge and Celio relay firmware, plus updated ESP32-S3 and original ESP-32 Download Play builders. Both Download Play builders use an included BIOS-free template, need your local BIOS and Download Station dump, and save one ESP32 `.bin`. See [Download Play/BUILD.md](<Download Play/BUILD.md>). The runner source includes Shinygati's 1.2.1 changes.
 
 The runner code is in `Runner/GBARunner3`. It includes the ARM7, ARM9, bootstrap, and bundled libtwl components. The developer build uses the project-local libnds 1.8.3 in `Runner/libnds-1.8.3`.
 
@@ -9,12 +9,12 @@ The runner code is in `Runner/GBARunner3`. It includes the ARM7, ARM9, bootstrap
 | What you want to inspect | Start here |
 | --- | --- |
 | Standard DS runner | `Runner/GBARunner3` (includes Shinygati's 1.2.1 changes) |
-| ESP32-S3 Download Play builder | `Download Play/Build-Windows.cmd`, then `build_gui.py` and `create_senders.py` |
-| Original ESP-32S Download Play builder | `Download Play/ESP-32S/ESP-32S Download Play Builder.zip` |
+| ESP32-S3 Download Play builder | `Download Play/ESP-32S3/ESP-32S3 1.2.5 Builder.zip` or the root `Download Play/Build-Windows.cmd` |
+| Original ESP-32 Download Play builder | `Download Play/ESP-32/ESP-32 1.2.5 Builder.zip` |
 | Celio relay firmware | `Celio Relay/CelioRelay/CelioRelay.ino` |
 | Windows bridge | `PC Bridge/bridge.py` and `PC Bridge/README.md` |
 
-The two Download Play builder ZIPs contain their own README and BUILD.md. Start with those guides when building a sender. `Celio Relay` contains both the firmware files to flash and the relay sketch.
+The two Download Play builder ZIPs contain their own README. Start with those guides when building a sender. `Celio Relay` contains both the firmware files to flash and the relay sketch.
 
 ## Nintendo DS runner source
 

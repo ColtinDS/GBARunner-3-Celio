@@ -1,16 +1,9 @@
-# Download Play build and source layout
+# Download Play builder source
 
-Install [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) on your Windows PC, extract the [builder ZIP for your board](README.md), and open its `Build-Windows.cmd`. The builder uses Python for you; you do not need to edit source files or open a command prompt.
+The two [1.2.5 model ZIPs](README.md) are the standalone Windows builders. They include the current sender C source, sanitized linked firmware base, BIOS-free runner template, and local Python builder. Extract the ZIP for your board and double-click `Build with my files.cmd`. The output is a board-specific `.bin` for flash address `0x0`.
 
-| ESP32-S3 source | Role |
-| --- | --- |
-| `Build-Windows.cmd` and `build_gui.py` | Open the Windows builder and check your BIOS and Download Station files |
-| `create_senders.py` | Fill the included runner template, create temporary sender assets, and save only the ESP32-S3 `.bin` |
-| `runner/template/GBARunner3-Celio-DownloadPlay-template.nds` | BIOS-free Download Play runner template checked before each build |
-| `Tools/make_sender.py` | Create the temporary sender from your Download Station dump |
-| `firmware/sender/prepare_assets.py` | Pack the files served over Download Play |
-| `Tools/patch_esp32_sender.py` | Fill the sanitized ESP32-S3 firmware base and check its image checksum and hash |
+The repository's `Download Play` root also runs the ESP32-S3 1.2.5 builder through `Build-Windows.cmd` or `Build with my files.cmd`. Its active path is `build_gui.py` → `build_bin.py` → `Tools/make_sender.py`. The inputs are the user's 16 KiB GBA BIOS and USA DS Download Station Volume 1 dump. `runner/game-template.nds` has an empty BIOS slot; `firmware/base/sanitized-base.bin` has an empty Download Play asset slot. The builder checks the resulting image against the verified 1.2.5 hash before saving it.
 
-The ESP32-S3 builder does not compile its runner or the ESP32 firmware during the normal Windows build. The retained runner and firmware source trees are for developers inspecting the project. The original ESP-32S builder also uses an included runner template and saves one `.bin`.
+`firmware/sender/main` contains the 1.2.5 ESP32-S3 radio and protocol source. The older `build.py`, `create_senders.py`, `runner/template`, and `firmware/base/Sanitized-DSGBALink-Sender-Base.bin` remain as historical creator sources; use the active path above for the 1.2.5 sender. A full C source build requires a local ESP-IDF 5.5.6 installation and private assets generated from the user's inputs.
 
-Neither builder ZIP contains your BIOS, Download Station dump, or a generated sender. Keep the generated `out` file private. To flash the ESP32-S3 `.bin`, open the [ESP Web Tool flashing website](https://esptool.spacehuhn.com/), click **Connect**, choose the ESP32-S3's USB serial **COM port**, enter `0x0` in the website's flash-address field, and click **Program**.
+The builder ZIPs and repository do not contain a GBA BIOS, Download Station dump, or generated sender. On first use, the pinned HaxxStation source is downloaded and verified by SHA-1 if it is not already cached locally. No input is uploaded.

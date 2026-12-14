@@ -1,6 +1,8 @@
 // DS Download Play framing follows GBATEK. The two-stage distribution
 // sequence is cross-checked against FIX94's MIT-licensed Wii DS ROM Sender.
 #include "download_play.h"
+#include <inttypes.h>
+#include <stdio.h>
 #include <string.h>
 #include "esp_log.h"
 
@@ -12,9 +14,13 @@ static const char *DLP_TAG = "dlp";
 #define CHUNK 504
 #define GAME_ID 0x00400120u
 #define FRAME_CAPACITY 600
+#define GAME_CHUNK_MIN_US 12000u
+#define GAME_CHUNK_REPLIES 2u
+#define GAME_CREDIT_CAPACITY 4608u
 
 static dlp_assets_t assets;
 static dlp_transmit_fn transmit_frame;
+static dlp_ready_fn transmit_ready;
 static uint8_t host[6], client[6];
 static uint16_t stream_id, sequence, packet;
 static uint8_t name_mask, port_sequence;
@@ -28,11 +34,25 @@ static uint16_t station_blocks;
 static bool got_reply, menu_sent, menu_end, game_pre;
 static unsigned menu_phase, menu_idle, sends_ok, reply_logs, length_bursts;
 static uint64_t phase_since;
+static uint64_t game_chunk_first_send;
+static unsigned game_advance_deferrals, game_send_rejections;
+typedef struct {
+    uint32_t tx_us, rx_us;
+    uint16_t chunk, credited_command, radio_command, reply_sequence;
+} game_credit_t;
+static game_credit_t game_credits[GAME_CREDIT_CAPACITY];
+static unsigned game_credit_count, game_credit_overflow, game_replies_coalesced;
+static unsigned game_unmatched_replies;
+static uint32_t game_last_tx_us, game_rx_us;
+static uint16_t game_last_command, game_radio_command, game_reply_sequence;
+static bool game_reply_recorded;
 // Set to 1 to log the client's distinct replies during the station stage.
 #ifndef DLP_TRACE_REPLIES
 #define DLP_TRACE_REPLIES 0
 #endif
 static bool associated;
+static uint8_t tail_replies[32][16], tail_lengths[32];
+static unsigned tail_write, tail_count;
 static uint8_t snippets[10][136];
 static const uint8_t command_mac[6] = {3, 9, 0xBF, 0, 0, 0};
 static const uint8_t ack_mac[6] = {3, 9, 0xBF, 0, 0, 3};
@@ -53,8 +73,46 @@ static bool range(size_t length, uint32_t offset, uint32_t count)
 }
 static void change_state(dlp_state_t next, uint64_t now)
 {
+    if (next == DLP_GAME_DATA) {
+        game_chunk_first_send = 0;
+        game_advance_deferrals = game_send_rejections = 0;
+        game_credit_count = game_credit_overflow = game_replies_coalesced = 0;
+        game_unmatched_replies = 0;
+        game_reply_recorded = false;
+    }
     state = next;
     state_since = now;
+}
+static void record_game_credit(void)
+{
+    if (game_credit_count == GAME_CREDIT_CAPACITY) {
+        ++game_credit_overflow;
+        return;
+    }
+    game_credits[game_credit_count++] = (game_credit_t){
+        .tx_us = game_last_tx_us,
+        .rx_us = game_reply_recorded ? game_rx_us : 0,
+        .chunk = game_pre ? 0xfffe : menu_end ? 0xffff : packet,
+        .credited_command = game_last_command,
+        .radio_command = game_reply_recorded ? game_radio_command : 0xffff,
+        .reply_sequence = game_reply_recorded ? game_reply_sequence : 0xffff,
+    };
+}
+
+static void dump_game_credits(void)
+{
+    ESP_LOGI(DLP_TAG, "game reply credits: count=%u overflow=%u coalesced=%u unmatched=%u",
+             game_credit_count, game_credit_overflow, game_replies_coalesced,
+             game_unmatched_replies);
+    puts("# credit,tx_us,rx_us,chunk,credited_command,radio_command,ds_sequence");
+    for (unsigned i = 0; i < game_credit_count; ++i) {
+        const game_credit_t *entry = &game_credits[i];
+        printf("credit,%" PRIu32 ",%" PRIu32 ",%u,%u,%u,%u\n",
+               entry->tx_us, entry->rx_us, (unsigned)entry->chunk,
+               (unsigned)entry->credited_command, (unsigned)entry->radio_command,
+               (unsigned)entry->reply_sequence);
+    }
+    puts("# end game reply credits");
 }
 static uint16_t new_sequence(void)
 {
@@ -131,7 +189,7 @@ static void beacon(uint64_t now)
     memcpy(frame + 24, &now, 8);
     put16(frame + 32, 200);
     put16(frame + 34, 0x21);
-    const uint8_t tags[] = {1, 2, 0x82, 0x84, 3, 1, 7, 5, 5, 0, 2, 0, 0, 0, 0xDD, 136};
+    const uint8_t tags[] = {1, 2, 0x82, 0x84, 3, 1, 1, 5, 5, 0, 2, 0, 0, 0, 0xDD, 136};
     memcpy(frame + 36, tags, sizeof(tags));
     unsigned index = (unsigned)(now / 200000) % 10;
     uint8_t *info = frame + 36 + sizeof(tags);
@@ -139,10 +197,10 @@ static void beacon(uint64_t now)
     put16(info + 6, (uint16_t)(0u - (uint32_t)(now / 64)));
     transmit_frame(frame, 36 + sizeof(tags) + 136);
 }
-static void command(uint8_t flags, uint8_t halfwords, const uint8_t *data, size_t length)
+static bool command(uint8_t flags, uint8_t halfwords, const uint8_t *data, size_t length)
 {
     uint8_t frame[FRAME_CAPACITY];
-    if (length > sizeof(frame) - 30) return;
+    if (length > sizeof(frame) - 30) return false;
     ieee_header(frame, 0x0228, command_mac, host, host, new_sequence());
     // Reserve the MP reply exchange in the IEEE Duration field. The previous
     // sender left this at zero, unlike the DS host CMD frame.
@@ -152,7 +210,7 @@ static void command(uint8_t flags, uint8_t halfwords, const uint8_t *data, size_
     frame[28] = halfwords;
     frame[29] = flags;
     memcpy(frame + 30, data, length);
-    transmit_frame(frame, length + 30);
+    return transmit_frame(frame, length + 30);
 }
 static void simple_command(uint8_t type)
 {
@@ -250,7 +308,7 @@ static void station_length(size_t length, bool game)
     put16(data + 16, 2);
     command(0x11, 3, data, sizeof(data));
 }
-static void station_chunk(bool game)
+static bool station_chunk(bool game)
 {
     // Menu: port 14, 30-byte packets. Game: port 15, 126-byte packets, led by
     // FIX94's 0xFFFE packet of 30 zero bytes. Both end with an empty packet
@@ -288,16 +346,15 @@ static void station_chunk(bool game)
     put16(part + 2 + count, sequence_number);
     put16(part + 4 + count, 2);
     if (lead_idle) {
-        command(0x11, 3, data, 8 + 2 + count + 6);
-    } else {
-        memcpy(part + 6 + count, idle_port, sizeof(idle_port));
-        command(port, count / 2 + 1, data, count + 6 + sizeof(idle_port));
+        return command(0x11, 3, data, 8 + 2 + count + 6);
     }
+    memcpy(part + 6 + count, idle_port, sizeof(idle_port));
+    return command(port, count / 2 + 1, data, count + 6 + sizeof(idle_port));
 }
 bool dlp_init(const dlp_assets_t *input, const uint8_t mac[6], uint16_t stream,
-              dlp_transmit_fn callback)
+              dlp_transmit_fn callback, dlp_ready_fn ready)
 {
-    if (!input || !callback || !mac || !input->station || !input->menu ||
+    if (!input || !callback || !ready || !mac || !input->station || !input->menu ||
         !input->game || !input->icon || !input->palette || input->station_length < 0x160 ||
         !range(input->station_length, get32(input->station + 0x80), 136) ||
         !range(input->station_length, get32(input->station + 0x20), get32(input->station + 0x2C)) ||
@@ -308,6 +365,7 @@ bool dlp_init(const dlp_assets_t *input, const uint8_t mac[6], uint16_t stream,
     memcpy(host, mac, 6);
     stream_id = stream;
     transmit_frame = callback;
+    transmit_ready = ready;
     state = DLP_WAITING;
     associated = false;
     sequence = packet = name_mask = port_sequence = 0;
@@ -324,17 +382,41 @@ void dlp_associate(const uint8_t peer[6], uint64_t now)
     name_mask = 0;
     packet = 0;
     position = 0;
+    tail_write = tail_count = 0;
     last_reply = now;
     change_state(DLP_USERNAME, now);
 }
 void dlp_disconnect(const uint8_t peer[6], uint64_t now)
 {
     if (memcmp(peer, client, 6)) return;
+    const bool dump_credits = state == DLP_GAME_DATA || state == DLP_COMPLETE;
+    if (dump_credits) {
+        ESP_LOGI(DLP_TAG, "game chunk guard: position=%u deferred_ticks=%u rejected_sends=%u",
+                 (unsigned)position, game_advance_deferrals, game_send_rejections);
+    }
+    if (state == DLP_GAME_DATA && position + 2048 >= assets.game_length) {
+        ESP_LOGI(DLP_TAG, "game tail at disconnect: position=%u/%u packet=%u sends_ok=%u end=%u got_reply=%u frames=%u",
+                 (unsigned)position, (unsigned)assets.game_length, (unsigned)packet,
+                 sends_ok, menu_end, got_reply, tail_count);
+        for (unsigned i = 0; i < tail_count; ++i) {
+            unsigned slot = (tail_write + 32 - tail_count + i) % 32;
+            char hex[sizeof(tail_replies[0]) * 2 + 1];
+            static const char digits[] = "0123456789abcdef";
+            for (unsigned j = 0; j < tail_lengths[slot]; ++j) {
+                hex[j * 2] = digits[tail_replies[slot][j] >> 4];
+                hex[j * 2 + 1] = digits[tail_replies[slot][j] & 15];
+            }
+            hex[tail_lengths[slot] * 2] = 0;
+            ESP_LOGI(DLP_TAG, "game tail reply %u: %s", i, hex);
+        }
+    }
     associated = false;
     if (state == DLP_BOOT) change_state(DLP_MENU_WAIT, now);
     else if (state != DLP_COMPLETE) change_state(DLP_WAITING, now);
+    if (dump_credits) dump_game_credits();
 }
-void dlp_receive(const uint8_t *frame, size_t length, uint64_t now)
+void dlp_receive(const uint8_t *frame, size_t length, uint64_t now,
+                 uint32_t radio_rx_us, uint16_t radio_command)
 {
     if (length < 26 || memcmp(frame + 10, client, 6) || !associated) return;
     uint16_t control = get16(frame) & 0x03FC;
@@ -343,7 +425,27 @@ void dlp_receive(const uint8_t *frame, size_t length, uint64_t now)
     size_t reply_length = length - 24;
     unsigned port = reply[1] & 15;
     if (reply[0] * 2u + 2u > reply_length) return;
+    if (state == DLP_GAME_DATA && position + 2048 >= assets.game_length) {
+        unsigned slot = tail_write++ % 32;
+        size_t shown = reply_length < sizeof(tail_replies[0])
+            ? reply_length : sizeof(tail_replies[0]);
+        memcpy(tail_replies[slot], reply, shown);
+        tail_lengths[slot] = shown;
+        if (tail_count < 32) ++tail_count;
+    }
     last_reply = now;
+    if (state == DLP_GAME_DATA) {
+        if (!menu_sent || radio_command != game_last_command) {
+            ++game_unmatched_replies;
+        } else if (game_reply_recorded) {
+            ++game_replies_coalesced;
+        } else {
+            game_rx_us = radio_rx_us;
+            game_radio_command = radio_command;
+            game_reply_sequence = get16(frame + 22) >> 4;
+            game_reply_recorded = true;
+        }
+    }
     got_reply = true;
     bool menu_phase_state = state >= DLP_MENU_WAIT && state <= DLP_GAME_DATA;
     bool length_state = state == DLP_MENU_LENGTH || state == DLP_GAME_LENGTH;
@@ -457,12 +559,17 @@ void dlp_tick(uint64_t now)
         return;
     }
     if (!associated || now - last_command <
-        (state == DLP_MENU_DATA || state == DLP_GAME_DATA ? 4000u : 6000u)) return;
+        (state == DLP_MENU_DATA ? 8000u :
+         state == DLP_GAME_DATA ? 4000u : 6000u)) return;
     if (now - last_reply > 15000000) {
         associated = false;
         change_state(DLP_WAITING, now);
         return;
     }
+    // Do not fill the Wi-Fi TX queue while a Download Station command is
+    // still awaiting the driver's completion callback.
+    if (state >= DLP_MENU_LENGTH && state <= DLP_GAME_DATA &&
+        !transmit_ready()) return;
     last_command = now;
     switch (state) {
     case DLP_USERNAME: simple_command(1); break;
@@ -509,14 +616,30 @@ void dlp_tick(uint64_t now)
         bool game = state == DLP_GAME_DATA;
         size_t total = game ? assets.game_length : assets.menu_length;
         size_t step = game ? 126 : 30;
-        bool answered = got_reply;
+        // The generic reply latch can belong to an earlier command. A game
+        // send earns credit only from a matching reply recorded for it.
+        const bool answered = game ?
+            game_reply_recorded && game_radio_command == game_last_command :
+            got_reply;
         got_reply = false;
-        if (menu_sent && answered) ++sends_ok;
-        // FIX94: the lead-in packet, the first packet and the end marker go
-        // out 32 answered times, every other packet twice.
-        unsigned needed = game_pre || packet == 0 || menu_end ? 32 : 2;
-        if (sends_ok >= needed) {
+        if (menu_sent && answered) {
+            ++sends_ok;
+            if (game) record_game_credit();
+        }
+        if (game) game_reply_recorded = false;
+        // The lead-in packet, first packet and end marker keep their 32
+        // answered sends. Ordinary game chunks use an extra answered send.
+        unsigned needed = game_pre || packet == 0 || menu_end ? 32 :
+                          game ? GAME_CHUNK_REPLIES : 2u;
+        bool advance = sends_ok >= needed;
+        if (advance && game && needed == GAME_CHUNK_REPLIES &&
+            now - game_chunk_first_send < GAME_CHUNK_MIN_US) {
+            ++game_advance_deferrals;
+            advance = false;
+        }
+        if (advance) {
             sends_ok = 0;
+            if (game) game_chunk_first_send = 0;
             if (game_pre) {
                 game_pre = false;
             } else if (menu_end) {
@@ -535,8 +658,17 @@ void dlp_tick(uint64_t now)
                              (unsigned)total);
             }
         }
-        station_chunk(game);
-        menu_sent = true;
+        const uint16_t attempt_command = sequence;
+        const bool submitted = station_chunk(game);
+        // Keep the menu behavior intact. In the game phase, a driver-rejected
+        // send cannot earn credit from a reply processed on the next tick.
+        menu_sent = !game || submitted;
+        if (game && !submitted) ++game_send_rejections;
+        if (game && submitted) {
+            game_last_command = attempt_command;
+            game_last_tx_us = (uint32_t)now;
+            if (!game_chunk_first_send) game_chunk_first_send = now;
+        }
         break;
     }
     case DLP_MENU_WAIT: case DLP_SELECTION: station_idle(); break;

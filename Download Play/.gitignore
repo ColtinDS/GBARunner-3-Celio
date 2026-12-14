@@ -24,8 +24,10 @@ firmware/sender*/main/assets.json
 # Local input dumps and personalized sender images
 *.[nN][dD][sS]
 !runner/template/GBARunner3-Celio-DownloadPlay-template.nds
+!runner/game-template.nds
 *.[gG][bB][aA]
 *.[sS][rR][lL]
 *.[bB][iI][nN]
 !firmware/base/Sanitized-DSGBALink-Sender-Base.bin
+!firmware/base/sanitized-base.bin
 !runner/libnds-1.8.3/source/arm9/default_font.bin

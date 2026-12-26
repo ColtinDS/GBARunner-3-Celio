@@ -28,5 +28,7 @@ The model ZIPs contain the current sender source and the local builder. The repo
 ## Credits
 
 - **Gericom** created GBARunner3 and HaxxStation, used by the Download Play senders.
+- **Wokann** developed the Slot-2 save, cartridge game-code matching, and physical RTC passthrough with ROM-cache mirroring carried in the downloaded runner. [Slot-2 Save source](https://github.com/Wokann/GBARunner3/tree/cache-hicode/slot2save)
+- **chr5122** contributed the G1S PCM DMA wrap, HBlank timing correction, and local RFU/LinkWifi transport work carried in the downloaded runner. [Slot-2 Online](https://github.com/chr5122/GBARunner3-Slot2-Online) · [review branch](https://github.com/chr5122/GBARunner3/tree/review/slot2save-local-rfu)
 - **shutterbug2000** and **Apache Thunder** contributed to HaxxStation.
 - **Shinygati** developed the ESP32 sender firmware used as a base.

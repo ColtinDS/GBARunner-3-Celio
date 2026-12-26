@@ -102,7 +102,7 @@ If the board does not appear or connect, see the [Celio relay flashing guide](<C
 
 ## 3. Start the Windows bridge
 
-The 1.2.1 PC Bridge uses the Windows certificate store to verify its connection to Celio. The launcher creates a local Python environment on first run, recreates it if its Python can no longer start, and reinstalls dependencies when the requirements change.
+Use the **PC Bridge** folder from the updated 1.2.5 ZIP for native USB support. The bridge uses the Windows certificate store to verify its connection to Celio. The launcher creates a local Python environment on first run, recreates it if its Python can no longer start, and reinstalls dependencies when the requirements change.
 
 1. Install Python 3.10 or newer for Windows. [Python for Windows](https://www.python.org/downloads/windows/)
 2. Open the extracted **PC Bridge** folder and double-click **Open Celio Bridge.cmd**. Let the first-run setup finish downloading the Python libraries. Use the same launcher each time you play.
@@ -111,7 +111,7 @@ The 1.2.1 PC Bridge uses the Windows certificate store to verify its connection 
 
 ## 4. Connect and play
 
-1. With the game running, press **L + R + SELECT** once to turn Wi-Fi on. The shortcut is more responsive in 1.2.0. On DS Lite, the power LED blinks while Wi-Fi is on. Press the same buttons again to turn Wi-Fi off and end any active link.
+1. With the game running, press **L + R + SELECT** once to turn Wi-Fi on. On DS Lite, the power LED blinks while Wi-Fi is on. Press the same buttons again to turn Wi-Fi off and end any active link.
 2. The host selects the room size and clicks **Create room**. Everyone else joins with the four-digit code. Use **2 players** for a one-on-one battle or trade, **4 players** for Multi Battle, and **2, 3, or 4 players** for Record Mixing.
 3. Wait for **DS Wi-Fi round trip passed** and **all players present** in the browser. At the upstairs Cable Club, have everyone choose the same activity. The in-game host confirms once the expected player count appears.
 4. When finished, exit the in-game link, then click **Leave room** in the browser. Use **Quit bridge** to close the bridge. If the relay stops mid-session, start again in a fresh room.
@@ -129,7 +129,7 @@ For Emerald **Record Mixing**, use a fresh room and choose **RECORD CORNER** at 
 | The ROM list appears with a cartridge inserted | Power off, reseat the cartridge, then open the runner without holding SELECT. |
 | No COM port appears or the port won't open | Try a USB data cable, click **Refresh**, and close any Arduino Serial Monitor or other window using that port. |
 | The Wi-Fi check does not pass | **DS Wi-Fi round trip passed** confirms the local connection between the DS and the PC Bridge. Check that the board is running the 1.2.1 relay firmware and that the bridge has opened the correct COM port. |
-| **Room request failed** or a certificate error appears | Creating or joining a room checks the Windows PC's connection to Celio. Open the 1.2.1 bridge with **Open Celio Bridge.cmd** and let setup finish. If the room still fails, include the full **Activity** message when reporting it. |
+| **Room request failed** or a certificate error appears | Creating or joining a room checks the Windows PC's connection to Celio. Run **Open Celio Bridge.cmd** from the extracted **PC Bridge** folder and let setup finish. If the room still fails, include the full **Activity** message when reporting it. |
 | The room is waiting for players | Check that everyone joined the same four-digit room and that the host selected the intended room size. |
 
 ## How the Celio link works
@@ -176,11 +176,14 @@ The Celio integration used AI assistance during development and documentation. T
 ## Credits
 
 - **Gericom** created GBARunner3, the GBA hypervisor used as the foundation for this runner. [GBARunner3](https://github.com/Gericom/GBARunner3)
-- **Gericom** also helped develop HaxxStation, which was used during development of the optional DS Download Play feature.
 - **Wokann** developed the Slot-2 save integration, cartridge game-code matching, and physical cartridge RTC passthrough with ROM-cache mirroring used in this runner. [Slot-2 Save source](https://github.com/Wokann/GBARunner3/tree/cache-hicode/slot2save)
 - **chr5122** contributed the G1S PCM DMA wrap, HBlank timing correction, and local RFU/LinkWifi transport work carried into this runner. [Slot-2 Online](https://github.com/chr5122/GBARunner3-Slot2-Online) · [review branch](https://github.com/chr5122/GBARunner3/tree/review/slot2save-local-rfu)
+- **Gericom**, **shutterbug2000**, and **Apache Thunder** developed HaxxStation, used for DS Download Play.
+- **FIX94** wrote [Wii DS ROM Sender](https://github.com/FIX94/wii-ds-rom-sender), a reference for the ESP32 sender’s packet format and timing.
 - **Celio-Link** created the Celio online linking platform and server infrastructure. [Celio-Link](https://github.com/Celio-Link)
 - **Ashton** is working on direct GBA link hardware emulation.
 - **Lithium** helped with general project testing.
 - **Shinygati** collaborated on development and testing of 1.2.0/1.2.1 and developed the ESP32 sender firmware used by the Download Play builders.
 - **Penguin** tested the original ESP-32S Download Play sender and Celio relay on real hardware for 1.2.3.
+
+See the [runner component credits and license notices](THIRD-PARTY-NOTICES.txt) for the libraries used by GBARunner3 Celio.

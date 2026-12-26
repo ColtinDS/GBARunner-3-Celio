@@ -9,7 +9,9 @@ Version 1.2.5 updates both Download Play senders with a major transfer reliabili
 
 Both builders need Python installed on your Windows PC. If needed, get [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Extract the builder for your board and open `Build with my files.cmd`; you do not need to open Python yourself. Each builder uses a BIOS-free runner template and a sanitized firmware base.
 
-Each builder needs your own 16 KiB GBA BIOS dump and legally dumped USA DS Download Station Volume 1. Neither input nor a generated sender is distributed. Each builder saves one firmware `.bin` in `out`. Follow the included README for your model.
+Select your own 16 KiB GBA BIOS dump and legally dumped USA DS Download Station Volume 1. The first build needs an internet connection to fetch the HaxxStation source. Your two files stay on your PC.
+
+In the **Save** dialog, choose where to save the firmware `.bin`. If you run `build_bin.py` from the command line, the default location is the `out` folder.
 
 After building, open the [ESP Web Tool flashing website](https://esptool.spacehuhn.com/) in desktop Chrome or Edge. Click **Connect** and select the board's USB serial **COM port**; for ESP32-S3, make sure it is the port that appears when you plug in that board. Select the generated `.bin`, enter `0x0` in the website's flash-address field, and click **Program**.
 
@@ -27,8 +29,11 @@ The model ZIPs contain the current sender source and the local builder. The repo
 
 ## Credits
 
-- **Gericom** created GBARunner3 and HaxxStation, used by the Download Play senders.
+- **Gericom** created GBARunner3, the foundation of the downloaded runner.
 - **Wokann** developed the Slot-2 save, cartridge game-code matching, and physical RTC passthrough with ROM-cache mirroring carried in the downloaded runner. [Slot-2 Save source](https://github.com/Wokann/GBARunner3/tree/cache-hicode/slot2save)
 - **chr5122** contributed the G1S PCM DMA wrap, HBlank timing correction, and local RFU/LinkWifi transport work carried in the downloaded runner. [Slot-2 Online](https://github.com/chr5122/GBARunner3-Slot2-Online) · [review branch](https://github.com/chr5122/GBARunner3/tree/review/slot2save-local-rfu)
-- **shutterbug2000** and **Apache Thunder** contributed to HaxxStation.
+- **Gericom**, **shutterbug2000**, and **Apache Thunder** developed HaxxStation, used for DS Download Play.
+- **FIX94** wrote [Wii DS ROM Sender](https://github.com/FIX94/wii-ds-rom-sender), a reference for the ESP32 sender’s packet format and timing.
 - **Shinygati** developed the ESP32 sender firmware used as a base.
+
+See the [runner component credits and license notices](../THIRD-PARTY-NOTICES.txt).

@@ -1,6 +1,6 @@
 # Build notes for GBARunner 3 Celio 1.2.5
 
-The 1.2.5 release ZIP includes the unchanged ready-to-use runner, Windows bridge and Celio relay firmware, plus updated ESP32-S3 and original ESP-32 Download Play builders. Both Download Play builders use an included BIOS-free template, need your local BIOS and Download Station dump, and save one ESP32 `.bin`. See [Download Play/BUILD.md](<Download Play/BUILD.md>). The runner source includes Shinygati's 1.2.1 changes.
+The 1.2.5 release ZIP includes the ready-to-use runner, Windows bridge, Celio relay firmware and updated Download Play builders for the ESP32-S3 and original ESP-32. Both builders use an included BIOS-free template, need your local BIOS and Download Station dump, and save one ESP32 `.bin`. See [Download Play/BUILD.md](<Download Play/BUILD.md>). The runner source includes Shinygati's 1.2.1 changes.
 
 The runner code is in `Runner/GBARunner3`. It includes the ARM7, ARM9, bootstrap, and bundled libtwl components. The developer build uses the project-local libnds 1.8.3 in `Runner/libnds-1.8.3`.
 
@@ -42,6 +42,8 @@ The sketch is in `Celio Relay/CelioRelay`. The board settings below cover the li
 UART builds talk on the chip's serial pins, which a USB-to-serial chip carries to the PC. USB builds talk on the chip's own USB port. The merged flash image is `CelioRelay.ino.merged.bin` in the build output; flash it with the [ESP Web Tool](https://esptool.spacehuhn.com/) at address `0x0`.
 
 ## Windows browser bridge
+
+The updated 1.2.5 ZIP includes the same [bridge.py](<PC Bridge/bridge.py>) as this source tree. When the bridge opens an Espressif native USB port (vendor ID `0x303A`), it raises DTR so the relay can send data. On USB-to-UART adapters it leaves DTR and RTS low.
 
 The Windows entry point is `PC Bridge/Open Celio Bridge.cmd`. On first run, it uses the installed Python 3.10+ to create an isolated `.venv` and install `requirements.txt`. It then launches `bridge.py` each time you open it. The server listens on a loopback address and opens `index.html` in the default browser. Opening the HTML directly shows the start instructions.
 

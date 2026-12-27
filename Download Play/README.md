@@ -1,6 +1,6 @@
 # DS Download Play builders
 
-Version 1.3.0 (final) adds ESP32-S2, ESP32-C3, ESP32-C5, and ESP32-C6 builders to the original ESP32 and ESP32-S3 choices. The C5 and C6 builders include radio setup fixes found during hardware testing. Choose the builder for your board:
+Version 1.3.0 (final) adds ESP32-S2, ESP32-C3, ESP32-C5, and ESP32-C6 builders to the original ESP32 and ESP32-S3 choices. The C5 and C6 builders include radio setup fixes found during hardware testing. Choose the builder for your board.
 
 | Board | Builder | Output |
 | --- | --- | --- |
@@ -11,21 +11,23 @@ Version 1.3.0 (final) adds ESP32-S2, ESP32-C3, ESP32-C5, and ESP32-C6 builders t
 | ESP32-C5 | [ESP32-C5 1.3.0 Builder.zip](ESP32-C5/ESP32-C5%201.3.0%20Builder.zip) | `DSGBALink-Sender-ESP32C5-1.3.0.bin` |
 | ESP32-C6 | [ESP32-C6 1.3.0 Builder.zip](ESP32-C6/ESP32-C6%201.3.0%20Builder.zip) | `DSGBALink-Sender-ESP32C6-1.3.0.bin` |
 
-All six builders need Python installed on your Windows PC. If needed, get [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Extract the builder for your board and open `Build with my files.cmd`; you do not need to open Python yourself. Each builder uses a BIOS-free runner template and a sanitized firmware base.
+All six builders need Python installed on your Windows PC. If needed, get [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Include Tcl/Tk and make the `python` command available on PATH. Extract the builder for your board and open `Build with my files.cmd`. The launcher opens Python for you. Each builder uses a BIOS-free runner template and a sanitized firmware base.
 
 Select your own 16 KiB GBA BIOS dump and legally dumped USA DS Download Station Volume 1. The first build needs an internet connection to fetch the HaxxStation source. Your two files stay on your PC.
 
-In the **Save** dialog, choose where to save the firmware `.bin`. If you run `build_bin.py` from the command line, the default location is the `out` folder.
+**Protect your original files.** Save the sender under a new filename in a separate folder. If Windows asks to replace a file, cancel and pick a new name. Selecting your BIOS or Station dump as the output can overwrite it. In the **Save** dialog, keep the suggested board-specific name. The command-line builder uses `out` by default.
 
-After building, open the [ESP Web Tool flashing website](https://esptool.spacehuhn.com/) in desktop Chrome or Edge. Click **Connect** and select the board's USB serial **COM port**; for ESP32-S3, make sure it is the port that appears when you plug in that board. Select the generated `.bin`, enter `0x0` in the website's flash-address field, and click **Program**.
+After building, open the [ESP Web Tool](https://esptool.spacehuhn.com/) in desktop Chrome or Edge. Click **Connect**, select the USB serial **COM port** that appears when you plug in your board, choose the generated `.bin`, enter `0x0` in the flash-address field and click **Program**.
+
+The original ESP32 sender can print `ESP32-S3` at startup. Choose the builder by the chip on your board. An original ESP32 or NodeMCU ESP-32S uses the `ESP-32` folder.
 
 On a DS or DS Lite, open **DS Download Play**, select **HaxxStation**, then select **GBARunner3** from the Download Station menu and confirm the download. The builder puts your BIOS into the downloaded runner; a physical Slot 2 GBA cartridge supplies the game when no SD card is available. Power off the console before inserting the cartridge.
 
-Restart the ESP32 sender before starting another Download Play session.
+Restart the ESP32 sender before starting another Download Play session. The downloaded runner can show **1.2.0** at startup or on an error screen in this package.
 
 If an ESP32-S3 board has two USB-C ports, use the port labeled **COM** when flashing the sender `.bin`. After flashing, either USB-C port can power the board.
 
-All six board models' Download Play senders have been tested on real hardware. The standard flashcart or TWiLight Menu++ runner remains available independently of Download Play.
+Hardware testing covered all six sender models. The standard flashcart or TWiLight Menu++ runner remains available independently of Download Play.
 
 After downloading the runner, Celio connectivity requires a board running the separate [Celio relay firmware](../Celio%20Relay/README.md). A single ESP32 board must be reflashed between sender and relay modes, or use a second board.
 

@@ -25,13 +25,17 @@ The release ZIP already includes the ready-to-use `.nds`. `Runner/GBARunner3` co
 
 To install the included firmware images, follow the [Celio relay guide](<Celio Relay/README.md>).
 
+### Download Play sender
+
+For local builds, see the [builder inputs and Windows ESP-IDF layout](<Download Play/BUILD.md>). The standard sender builders need Python and the two private inputs. Only a fresh C compile uses the ESP-IDF toolchain.
+
 ### Rebuild the ESP32 sketch
 
 The sketch is in `Celio Relay/CelioRelay`. The board settings below cover the listed ESP32 models. Use Arduino CLI with Espressif ESP32 core 3.3.12 from the repository root, and pick the board line for your chip:
 
     arduino-cli compile --fqbn <board> --output-dir .\esp32-build ".\Celio Relay\CelioRelay"
 
-| Firmware file | `<board>` |
+| Target and serial interface | `<board>` |
 | --- | --- |
 | ESP32 UART | `esp32:esp32:esp32:FlashMode=dio,FlashSize=4M` |
 | ESP32-S2 UART / USB | `esp32:esp32:esp32s2:FlashMode=dio,FlashSize=4M,CDCOnBoot=default` / `...,CDCOnBoot=cdc` |
@@ -39,6 +43,8 @@ The sketch is in `Celio Relay/CelioRelay`. The board settings below cover the li
 | ESP32-C3 UART / USB | `esp32:esp32:esp32c3:FlashMode=dio,FlashSize=4M,CDCOnBoot=default` / `...,CDCOnBoot=cdc` |
 | ESP32-C5 UART / USB | `esp32:esp32:esp32c5:FlashMode=dio,FlashSize=4M,CDCOnBoot=default` / `...,CDCOnBoot=cdc` |
 | ESP32-C6 UART / USB | `esp32:esp32:esp32c6:FlashMode=dio,FlashSize=4M,CDCOnBoot=default` / `...,CDCOnBoot=cdc` |
+
+The packaged relay choices use UART for the original ESP32, S3 and C3 and native USB for S2, C5 and C6. In the table, `...` stands for the same board prefix through `FlashSize=4M`. Each row gives separate alternatives for local compilation.
 
 UART builds talk on the chip's serial pins, which a USB-to-serial chip carries to the PC. USB builds talk on the chip's own USB port. The merged flash image is `CelioRelay.ino.merged.bin` in the build output; flash it with the [ESP Web Tool](https://esptool.spacehuhn.com/) at address `0x0`.
 

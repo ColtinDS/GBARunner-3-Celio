@@ -1,13 +1,17 @@
 # DS Download Play builders
 
-Version 1.2.5 updates both Download Play senders with a major transfer reliability hotfix. Choose the builder for your board:
+Version 1.3.0 (final) adds ESP32-S2, ESP32-C3, ESP32-C5, and ESP32-C6 builders to the original ESP32 and ESP32-S3 choices. The C5 and C6 builders include radio setup fixes found during hardware testing. Choose the builder for your board:
 
 | Board | Builder | Output |
 | --- | --- | --- |
-| ESP-32S3 | [ESP-32S3 1.2.5 Builder.zip](ESP-32S3/ESP-32S3%201.2.5%20Builder.zip) | `ESP-32S3-1.2.5.bin` |
-| Original ESP-32 | [ESP-32 1.2.5 Builder.zip](ESP-32/ESP-32%201.2.5%20Builder.zip) | `ESP-32-1.2.5.bin` |
+| ESP32-S3 | [ESP-32S3 1.3.0 Builder.zip](ESP-32S3/ESP-32S3%201.3.0%20Builder.zip) | `ESP-32S3-1.3.0.bin` |
+| Original ESP32 / ESP-32S | [ESP-32 1.3.0 Builder.zip](ESP-32/ESP-32%201.3.0%20Builder.zip) | `ESP-32-1.3.0.bin` |
+| ESP32-S2 | [ESP32-S2 1.3.0 Builder.zip](ESP32-S2/ESP32-S2%201.3.0%20Builder.zip) | `DSGBALink-Sender-ESP32S2-1.3.0.bin` |
+| ESP32-C3 | [ESP32-C3 1.3.0 Builder.zip](ESP32-C3/ESP32-C3%201.3.0%20Builder.zip) | `DSGBALink-Sender-ESP32C3-1.3.0.bin` |
+| ESP32-C5 | [ESP32-C5 1.3.0 Builder.zip](ESP32-C5/ESP32-C5%201.3.0%20Builder.zip) | `DSGBALink-Sender-ESP32C5-1.3.0.bin` |
+| ESP32-C6 | [ESP32-C6 1.3.0 Builder.zip](ESP32-C6/ESP32-C6%201.3.0%20Builder.zip) | `DSGBALink-Sender-ESP32C6-1.3.0.bin` |
 
-Both builders need Python installed on your Windows PC. If needed, get [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Extract the builder for your board and open `Build with my files.cmd`; you do not need to open Python yourself. Each builder uses a BIOS-free runner template and a sanitized firmware base.
+All six builders need Python installed on your Windows PC. If needed, get [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Extract the builder for your board and open `Build with my files.cmd`; you do not need to open Python yourself. Each builder uses a BIOS-free runner template and a sanitized firmware base.
 
 Select your own 16 KiB GBA BIOS dump and legally dumped USA DS Download Station Volume 1. The first build needs an internet connection to fetch the HaxxStation source. Your two files stay on your PC.
 
@@ -21,11 +25,11 @@ Restart the ESP32 sender before starting another Download Play session.
 
 If an ESP32-S3 board has two USB-C ports, use the port labeled **COM** when flashing the sender `.bin`. After flashing, either USB-C port can power the board.
 
-Both board models' Download Play senders have been tested on real hardware. The standard flashcart or TWiLight Menu++ runner remains available independently of Download Play.
+All six board models' Download Play senders have been tested on real hardware. The standard flashcart or TWiLight Menu++ runner remains available independently of Download Play.
 
 After downloading the runner, Celio connectivity requires a board running the separate [Celio relay firmware](../Celio%20Relay/README.md). A single ESP32 board must be reflashed between sender and relay modes, or use a second board.
 
-The model ZIPs contain the current sender source and the local builder. The repository also retains the older creator source for development; use the model ZIPs above for 1.2.5. See [BUILD.md](BUILD.md) for the source layout.
+The model ZIPs contain the current sender source and the local builder. The repository also retains the older creator source for development; use the model ZIPs above for 1.3.0. See [BUILD.md](BUILD.md) for the source layout.
 
 ## Credits
 

@@ -1,6 +1,6 @@
 {
   "chip": "esp32s3",
-  "output_name": "ESP-32S3-1.2.5.bin",
+  "output_name": "ESP-32S3-1.3.0.bin",
   "asset_size": 572716,
   "sanitized_base_sha256": "3b80c3f583bc58cd423fd8cbef37ca2f38cfaae5fe2729871b59910a27273c15",
   "template_sha256": "953143e2874a05a79fa812ce3b56268b6ec0e28c3a201364ac9d72ec1fc67e64",

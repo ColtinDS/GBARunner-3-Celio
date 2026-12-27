@@ -1,21 +1,21 @@
 # GBARunner 3 Celio
 
-**[Download GBARunner 3 Celio 1.2.5 (ZIP)](https://github.com/ColtinDS/GBARunner-3-Celio/releases/download/v1.2.5/GBARunner3.Celio1.2.5.zip)**
+**[Download GBARunner 3 Celio 1.3.0 (final) (ZIP)](https://github.com/ColtinDS/GBARunner-3-Celio/releases/download/v1.3.0/GBARunner3.Celio1.3.0.zip)**
 
 Play Pokémon solo or use Celio for **2–4 player** link sessions on a Nintendo DS, DS Lite, DSi, 2DS, or 3DS. GBARunner 3 Celio supports all original retail revisions of Pokémon Ruby, Sapphire, Emerald, FireRed, and LeafGreen.
 
-Download Play and Celio Relay support the ESP32-S3 and original ESP32 / NodeMCU ESP-32S. Both features were tested on real hardware with each board model.
+Download Play and Celio Relay support the original ESP32 / NodeMCU ESP-32S, ESP32-S3, ESP32-S2, ESP32-C3, ESP32-C5, and ESP32-C6. All four newly added models passed both sender and relay hardware tests. The owner reports the current senders are reliable in use. Version **1.3.0 is the final planned feature release**.
 
-ESP32-S2, ESP32-C3, ESP32-C5, and ESP32-C6 support is planned for **1.3.0**, expected by **January 15, 2027**. No further major updates or additions are planned after 1.3.0.
+See the [1.3.0 changelog](CHANGES.md) for the full list of changes.
 
 Download Play uses a [local builder](<Download Play/README.md>) for your board and requires your own GBA BIOS and legally dumped USA DS Download Station Volume 1. The release does not distribute either input or a generated sender. The standard runner continues to launch from a flashcart or TWiLight Menu++.
 
 ## Before you start
 
 - To launch the ready-to-use `.nds`, use a compatible DS flashcart or TWiLight Menu++. On a DS or DS Lite, optional DS Download Play can launch the runner without either; a physical GBA cartridge in Slot 2 supplies the game when no SD card is available.
-- For Celio, you need an internet-connected Windows PC, an ESP32-S3 or original ESP-32/ESP-32S board, and a USB data cable. Choose the relay image for your board.
+- For Celio, you need an internet-connected Windows PC, one of the supported ESP32 boards listed above, and a USB data cable. Choose the relay image for your board.
 - For a link session, each player needs a Celio-capable setup. For Multi Battle, use four players on the same supported Pokémon title, with Celio clients or adapters that support four seats.
-- Both optional Download Play builders need Python installed on your Windows PC. If needed, get [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Then open your model's `Build with my files.cmd` and select your files; you do not need to open Python yourself. The ready-to-use runner and relay firmware are already built.
+- The optional Download Play builders need Python installed on your Windows PC. If needed, get [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Then open your model's `Build with my files.cmd` and select your files; you do not need to open Python yourself. The ready-to-use runner and relay firmware are already built.
 
 In Windows, right-click the ZIP, select **Extract All**, and open the extracted folder. Keep the files inside **PC Bridge** together.
 
@@ -26,9 +26,9 @@ In Windows, right-click the ZIP, select **Extract All**, and open the extracted 
 | `GBARunner 3 Celio 1.2.1.nds` | The ready-to-use Nintendo DS runner | Anywhere on the SD card you can launch homebrew from |
 | `_gba\` | Per-game settings (`configs`) | Root of the SD card, merged with any `_gba` folder already there |
 | `_nds\TWiLightMenu\emulators\GBARunner3.nds` | The same runner under the name TWiLight Menu++ looks for | Root of the SD card, **only if you use TWiLight Menu++** |
-| `Celio Relay\` | Relay images in separate ESP32-S3 and ESP-32S folders | Stays on your PC; flash the image for your board in step 2 |
+| `Celio Relay\` | Relay images in six board-specific folders | Stays on your PC; flash the image for your board in step 2 |
 | `PC Bridge\` | The Windows bridge | Stays on your PC; run it in step 3 |
-| `Download Play\` | Local builders in separate ESP-32S3 and ESP-32 folders | Keep it on your PC; see its README before using it |
+| `Download Play\` | Local sender builders in six board-specific folders | Keep it on your PC; see its README before using it |
 
 ## 1. Set up the SD card
 
@@ -81,7 +81,7 @@ The picker appears on direct launch without a cartridge. Use the **D-Pad** to mo
 
 ### Optional DS Download Play
 
-The release ZIP's `Download Play` folder has `ESP-32S3` and `ESP-32` subfolders. Extract the builder ZIP in the folder for your model, provide your own GBA BIOS and legally dumped USA DS Download Station Volume 1, and follow the included builder README. Flash the generated sender `.bin` to your ESP32 using the [ESP Web Tool flashing website](https://esptool.spacehuhn.com/); the builder README has the steps for your board. The sender firmware and Celio relay are separate; use two boards or reflash one board after the download. See the [Download Play guide](<Download Play/README.md>).
+The release ZIP's `Download Play` folder has a builder ZIP for each supported board. Extract the builder ZIP in the folder for your model, provide your own GBA BIOS and legally dumped USA DS Download Station Volume 1, and follow the included builder README. Flash the generated sender `.bin` to your ESP32 using the [ESP Web Tool flashing website](https://esptool.spacehuhn.com/); the builder README has the steps for your board. The sender firmware and Celio relay are separate; use two boards or reflash one board after the download. See the [Download Play guide](<Download Play/README.md>).
 
 On a DS or DS Lite, open **DS Download Play**, select **HaxxStation**, then select **GBARunner3** from the Download Station menu and confirm the download. The builder puts your BIOS into this downloaded runner. If using a physical GBA cartridge, power off the console before inserting it. The SD-card setup in step 1 is for launching the ready-to-use `.nds` from a flashcart or TWiLight Menu++.
 
@@ -91,7 +91,7 @@ If an ESP32-S3 board has two USB-C ports, use the port labeled **COM** when flas
 
 ## 2. Flash the Celio relay
 
-Choose the firmware for your board in `Celio Relay/ESP32-S3` or `Celio Relay/ESP-32S`. The ESP-32S image uses the board's USB-to-serial port at 115200 baud.
+Choose the firmware for your board in the matching `Celio Relay` subfolder. The original ESP-32S and tested C3 relay images use a USB-to-serial port; the new S2, C5, and C6 images use native USB. See the [relay table](<Celio Relay/README.md>) for exact filenames and ports.
 
 1. Close any Celio bridge or serial monitor that is open. Plug the board into your PC with a USB data cable.
 2. Open [Spacehuhn ESP Web Tool](https://esptool.spacehuhn.com/) in desktop Chrome or Edge. Click **Connect** and select the board's USB serial **COM port**. If several ports appear, unplug and reconnect the board to identify its port.
@@ -102,7 +102,7 @@ If the board does not appear or connect, see the [Celio relay flashing guide](<C
 
 ## 3. Start the Windows bridge
 
-Use the **PC Bridge** folder from the updated 1.2.5 ZIP for native USB support. The bridge uses the Windows certificate store to verify its connection to Celio. The launcher creates a local Python environment on first run, recreates it if its Python can no longer start, and reinstalls dependencies when the requirements change.
+Use the **PC Bridge** folder from this ZIP. It supports native USB and uses the Windows certificate store to verify its connection to Celio. The launcher creates a local Python environment on first run, recreates it if its Python can no longer start, and reinstalls dependencies when the requirements change.
 
 1. Install Python 3.10 or newer for Windows. [Python for Windows](https://www.python.org/downloads/windows/)
 2. Open the extracted **PC Bridge** folder and double-click **Open Celio Bridge.cmd**. Let the first-run setup finish downloading the Python libraries. Use the same launcher each time you play.

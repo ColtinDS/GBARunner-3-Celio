@@ -1,6 +1,6 @@
-# Build notes for GBARunner 3 Celio 1.2.5
+# Build notes for GBARunner 3 Celio 1.3.0 (final)
 
-The 1.2.5 release ZIP includes the ready-to-use runner, Windows bridge, Celio relay firmware and updated Download Play builders for the ESP32-S3 and original ESP-32. Both builders use an included BIOS-free template, need your local BIOS and Download Station dump, and save one ESP32 `.bin`. See [Download Play/BUILD.md](<Download Play/BUILD.md>). The runner source includes Shinygati's 1.2.1 changes.
+The 1.3.0 release ZIP includes the ready-to-use runner, Windows bridge, six Celio relay firmware choices, and six Download Play sender builders. Each sender builder uses an included BIOS-free template, needs your local BIOS and Download Station dump, and saves one board-specific `.bin`. See [Download Play/BUILD.md](<Download Play/BUILD.md>). The runner source includes Shinygati's 1.2.1 changes.
 
 The runner code is in `Runner/GBARunner3`. It includes the ARM7, ARM9, bootstrap, and bundled libtwl components. The developer build uses the project-local libnds 1.8.3 in `Runner/libnds-1.8.3`.
 
@@ -9,12 +9,13 @@ The runner code is in `Runner/GBARunner3`. It includes the ARM7, ARM9, bootstrap
 | What you want to inspect | Start here |
 | --- | --- |
 | Standard DS runner | `Runner/GBARunner3` (includes Shinygati's 1.2.1 changes) |
-| ESP32-S3 Download Play builder | `Download Play/ESP-32S3/ESP-32S3 1.2.5 Builder.zip` or the root `Download Play/Build-Windows.cmd` |
-| Original ESP-32 Download Play builder | `Download Play/ESP-32/ESP-32 1.2.5 Builder.zip` |
+| ESP32-S3 Download Play builder | `Download Play/ESP-32S3/ESP-32S3 1.3.0 Builder.zip` or the root `Download Play/Build-Windows.cmd` |
+| Original ESP-32 Download Play builder | `Download Play/ESP-32/ESP-32 1.3.0 Builder.zip` |
+| ESP32-S2 / C3 / C5 / C6 builders | Matching ZIP under `Download Play/ESP32-S2`, `ESP32-C3`, `ESP32-C5`, or `ESP32-C6` |
 | Celio relay firmware | `Celio Relay/CelioRelay/CelioRelay.ino` |
 | Windows bridge | `PC Bridge/bridge.py` and `PC Bridge/README.md` |
 
-The two Download Play builder ZIPs contain their own README. Start with those guides when building a sender. `Celio Relay` contains both the firmware files to flash and the relay sketch.
+The six Download Play builder ZIPs contain their own README and sender source. Start with the guide in the matching ZIP. `Celio Relay` contains the firmware files to flash and the shared relay sketch.
 
 ## Nintendo DS runner source
 
@@ -43,7 +44,7 @@ UART builds talk on the chip's serial pins, which a USB-to-serial chip carries t
 
 ## Windows browser bridge
 
-The updated 1.2.5 ZIP includes the same [bridge.py](<PC Bridge/bridge.py>) as this source tree. When the bridge opens an Espressif native USB port (vendor ID `0x303A`), it raises DTR so the relay can send data. On USB-to-UART adapters it leaves DTR and RTS low.
+The 1.3.0 ZIP includes the same [bridge.py](<PC Bridge/bridge.py>) as this source tree. When the bridge opens an Espressif native USB port (vendor ID `0x303A`), it raises DTR so the relay can send data. On USB-to-UART adapters it leaves DTR and RTS low.
 
 The Windows entry point is `PC Bridge/Open Celio Bridge.cmd`. On first run, it uses the installed Python 3.10+ to create an isolated `.venv` and install `requirements.txt`. It then launches `bridge.py` each time you open it. The server listens on a loopback address and opens `index.html` in the default browser. Opening the HTML directly shows the start instructions.
 

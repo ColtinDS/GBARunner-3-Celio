@@ -25,3 +25,9 @@ The relay source is the [CelioRelay Arduino sketch](https://github.com/ColtinDS/
 4. Close the flasher tab and reset the board if it does not restart on its own. Then open the [PC Bridge](../PC%20Bridge/README.md).
 
 The [Download Play sender](../Download%20Play/README.md) is separate firmware. Use a second board or reflash one board when switching modes.
+
+## Check the DS connection
+
+Open the relay’s COM port in the PC Bridge. With the game running on the DS, press **L + R + SELECT** to turn Wi-Fi on. Look for `DS-HELLO`, `PONG` and `DS-PONG-OK` in **Activity**.
+
+Occasionally, connecting takes a few tries. If the check doesn’t finish, press **L + R + SELECT** once to turn Wi-Fi off and again to turn it back on. Repeat until the bridge shows **DS Wi-Fi round trip passed**.

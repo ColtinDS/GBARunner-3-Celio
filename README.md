@@ -118,6 +118,11 @@ The PC Bridge may call the relay **ESP32-S3** in a prompt or status message. Sel
 ## 4. Connect and play
 
 1. With the game running, press **L + R + SELECT** once to turn Wi-Fi on. On DS Lite, the power LED blinks while Wi-Fi is on. Press the same buttons again to turn Wi-Fi off and end any active link.
+
+   > **Known Wi-Fi quirk**
+   >
+   > Occasionally, it takes a few tries to connect the DS to the PC Bridge. Watch the **Activity** box for the ping and pong messages (`DS-HELLO`, `PONG`, then `DS-PONG-OK`). If the connection doesn’t complete, press **L + R + SELECT** once to turn Wi-Fi off, then press **L + R + SELECT** again to turn it back on. Repeat until the bridge shows **DS Wi-Fi round trip passed**.
+
 2. The host selects the room size and clicks **Create room**. Everyone else joins with the four-digit code. Use **2 players** for a one-on-one battle or trade, **4 players** for Multi Battle, and **2, 3, or 4 players** for Record Mixing.
 3. Wait for **DS Wi-Fi round trip passed** and **all players present** in the browser. At the upstairs Cable Club, have everyone choose the same activity. The in-game host confirms once the expected player count appears.
 4. When finished, exit the in-game link, then click **Leave room** in the browser. Use **Quit bridge** to close the bridge. If the relay stops mid-session, start again in a fresh room.
@@ -134,7 +139,7 @@ For Emerald **Record Mixing**, use a fresh room and choose **RECORD CORNER** at 
 | **COULD NOT READ THE SD CARD** | Check the card and its flashcart or TWiLight Menu++ setup. If the flashcart menu fails to launch the runner on DS Lite, try opening the `.nds` through TWiLight Menu++. |
 | The ROM list appears with a cartridge inserted | Power off, reseat the cartridge, then open the runner without holding SELECT. |
 | No COM port appears or the port won't open | Try a USB data cable, click **Refresh**, and close any Arduino Serial Monitor or other window using that port. |
-| The Wi-Fi check does not pass | **DS Wi-Fi round trip passed** confirms the local connection between the DS and the PC Bridge. Check that you flashed the [relay image for your board](<Celio Relay/README.md>) and opened its COM port. The original ESP32 and S3 relay filenames include `1.2.1`. The S2, C3, C5 and C6 filenames include `1.3.0`. |
+| The Wi-Fi check does not pass | **DS Wi-Fi round trip passed** confirms the local connection between the DS and the PC Bridge. If Wi-Fi is on, press **L + R + SELECT** once to turn it off and again to retry. Repeat until connected. Check that you flashed the [relay image for your board](<Celio Relay/README.md>) and opened its COM port. The original ESP32 and S3 relay filenames include `1.2.1`. The S2, C3, C5 and C6 filenames include `1.3.0`. |
 | **Room request failed** or a certificate error appears | Creating or joining a room checks the Windows PC's connection to Celio. Run **Open Celio Bridge.cmd** from the extracted **PC Bridge** folder and let setup finish. If the room still fails, include the full **Activity** message when reporting it. |
 | The room is waiting for players | Check that everyone joined the same four-digit room and that the host selected the intended room size. |
 

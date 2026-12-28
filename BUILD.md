@@ -63,3 +63,9 @@ py -3 -m venv .venv
 ```
 
 Use `--no-browser` to start the service and print its URL for manual opening. Use `--server` to target a local Celio reference server during development.
+
+### Check the DS connection
+
+In the PC Bridge, select the relay’s COM port and click **Open port**. With the game running on the DS, press **L + R + SELECT** to turn Wi-Fi on. Watch **Activity** for `DS-HELLO`, `PONG`, then `DS-PONG-OK`. The serial port status reads **DS Wi-Fi round trip passed** when the DS connects.
+
+**Known Wi-Fi quirk** — The first attempt occasionally fails. If the check doesn’t finish, press **L + R + SELECT** once to turn Wi-Fi off, then press it again to turn Wi-Fi back on. Repeat until you see **DS Wi-Fi round trip passed**.

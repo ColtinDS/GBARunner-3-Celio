@@ -1,21 +1,32 @@
 # GBARunner 3 Celio
 
-**[Download GBARunner 3 Celio 1.3.0 (final) (ZIP)](https://github.com/ColtinDS/GBARunner-3-Celio/releases/download/v1.3.0/GBARunner3.Celio1.3.0.zip)**
+Play **Pokémon Ruby, Sapphire, Emerald, FireRed and LeafGreen** on a Nintendo DS, DS Lite, DSi, 2DS or 3DS. Play solo, or join a **2–4 player** Celio room for trades, battles and Record Mixing. The runner supports all 47 original retail language and revision combinations across the five games.
 
-Play Pokémon solo or use Celio for **2–4 player** link sessions on a Nintendo DS, DS Lite, DSi, 2DS, or 3DS. GBARunner 3 Celio supports all original retail revisions of Pokémon Ruby, Sapphire, Emerald, FireRed, and LeafGreen.
+**[Download GBARunner 3 Celio 1.4.0 (final) · ZIP](https://github.com/ColtinDS/GBARunner-3-Celio/releases/download/v1.4.0/GBARunner3.Celio1.4.0.zip)** · [Release notes](https://github.com/ColtinDS/GBARunner-3-Celio/releases/tag/v1.4.0) · [Changelog](CHANGES.md)
 
-Download Play and Celio Relay support the original ESP32 / NodeMCU ESP-32S, ESP32-S3, ESP32-S2, ESP32-C3, ESP32-C5, and ESP32-C6. All four new models passed both sender and relay hardware tests. Version **1.3.0 is the final planned feature release**.
+![The DS connects to the ESP32 relay over Wi-Fi. The relay connects over USB to the Windows PC Bridge, which connects to a Celio room over the internet.](docs/celio-link.svg)
 
-See the [1.3.0 changelog](CHANGES.md) for the full list of changes.
+> [!IMPORTANT]
+> **Upgrading from 1.3.0?** Quit the old bridge and extract the new ZIP to a fresh folder. Open `PC Bridge/Open Celio Bridge.cmd` from that folder. The page should show **PC Bridge 1.4.0**. Keep your existing SD card, saves and ESP32 firmware. No reflashing is needed.
 
-Download Play uses a [local builder](<Download Play/README.md>) for your board and requires your own GBA BIOS and legally dumped USA DS Download Station Volume 1. The release does not distribute either input or a generated sender. The standard runner continues to launch from a flashcart or TWiLight Menu++.
+## Choose your setup
+
+| I want to… | Start here |
+| --- | --- |
+| Play from a flashcart or TWiLight Menu++ | [Set up the SD card](#1-set-up-the-sd-card) and launch the included `.nds`. |
+| Play from a physical GBA cartridge | Follow the [DS and DS Lite instructions](#ds-and-ds-lite-with-a-slot-2-cartridge). |
+| Start the runner over DS Download Play | Choose a [sender builder](<Download Play/README.md>) for your ESP32. |
+| Trade, battle or mix records online | [Set up a relay](<Celio Relay/README.md>), then open the [PC Bridge](<PC Bridge/README.md>). |
+| Troubleshoot a connection | [Check the serial port and DS Wi-Fi first](#if-you-get-stuck), then check the room. |
+
+**New in 1.4.0** — The bridge checks Celio’s US and Asia servers when you host and tries the faster region first. Entering a four-digit code automatically selects the correct server when you join. The port list now helps you choose between COM/UART and native USB.
 
 ## Before you start
 
 - To launch the ready-to-use `.nds`, use a compatible DS flashcart or TWiLight Menu++. On a DS or DS Lite, optional DS Download Play can launch the runner without either; a physical GBA cartridge in Slot 2 supplies the game when no SD card is available.
-- For Celio, you need an internet-connected Windows PC, one of the supported ESP32 boards listed above, and a USB data cable. Choose the relay image for your board.
+- For Celio, you need an internet-connected Windows PC, a [supported ESP32 board](<Celio Relay/README.md>), and a USB data cable. Choose the relay image for your board.
 - For a link session, each player needs a Celio-capable setup. For Multi Battle, use four players on the same supported Pokémon title, with Celio clients or adapters that support four seats.
-- The optional Download Play builders need Python installed on your Windows PC. If needed, get [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Then open your model's `Build with my files.cmd` and select your files; you do not need to open Python yourself. The ready-to-use runner and relay firmware are already built.
+- The optional Download Play builders need your own 16 KiB GBA BIOS, a legally dumped USA DS Download Station Volume 1 and Python for Windows. If needed, get [Python 3.11.9 or newer](https://www.python.org/downloads/release/python-3119/) and choose the **Windows installer (64-bit)**. Then open your model's `Build with my files.cmd` and select your files; you do not need to open Python yourself. The release includes the ready-to-use runner and relay firmware.
 
 In Windows, right-click the ZIP, select **Extract All**, and open the extracted folder. Keep the files inside **PC Bridge** together.
 
@@ -30,7 +41,7 @@ In Windows, right-click the ZIP, select **Extract All**, and open the extracted 
 | `PC Bridge\` | The Windows bridge | Stays on your PC; run it in step 3 |
 | `Download Play\` | Local sender builders in six board-specific folders | Keep it on your PC; see its README before using it |
 
-The **1.3.0** package includes `GBARunner 3 Celio 1.2.1.nds`. The DS menu, startup screen and error screens can still show **1.2.0**. These labels are expected with the included runner.
+**Why do some files have older version numbers?** Version 1.4.0 updates the Windows bridge. It keeps the tested 1.2.1 runner, 1.3.0 Download Play builders and existing 1.2.1 and 1.3.0 relay images. The DS menu, startup screen and error screens can still show **1.2.0**.
 
 ## 1. Set up the SD card
 
@@ -95,7 +106,14 @@ If an ESP32-S3 board has two USB-C ports, use the port labeled **COM** when flas
 
 ## 2. Flash the Celio relay
 
-Choose the firmware for your board in the matching `Celio Relay` subfolder. Use the USB-to-serial **COM/UART** port for the original ESP32 / ESP-32S, S3 and C3. Use **native USB** for S2, C5 and C6. See the [relay table](<Celio Relay/README.md>) for filenames and ports.
+If your board already runs the correct relay from 1.3.0, skip to [the Windows bridge](#3-start-the-windows-bridge). For a first installation, choose the [relay image for your board](<Celio Relay/README.md>).
+
+| ESP32 model | Socket for Celio Relay | Bridge port label |
+| --- | --- | --- |
+| Original ESP32 / NodeMCU ESP-32S, ESP32-S3, ESP32-C3 | **COM / UART** | USB to UART |
+| ESP32-S2, ESP32-C5, ESP32-C6 | **Native USB** | ESP32 native USB |
+
+On an S3 with two USB sockets, use **COM/UART** for the relay even if both sockets show a COM number in Windows. The other socket can power a Download Play sender, but it won’t carry serial data for the supplied S3 relay.
 
 1. Close any Celio bridge or serial monitor that is open. Plug the board into your PC with a USB data cable.
 2. Open [Spacehuhn ESP Web Tool](https://esptool.spacehuhn.com/) in desktop Chrome or Edge. Click **Connect** and select the board's USB serial **COM port**. If several ports appear, unplug and reconnect the board to identify its port.
@@ -106,14 +124,14 @@ If the board does not appear or connect, see the [Celio relay flashing guide](<C
 
 ## 3. Start the Windows bridge
 
-Use the **PC Bridge** folder from this ZIP. It supports native USB and uses the Windows certificate store to verify its connection to Celio. The launcher creates a local Python environment on first run, recreates it if its Python can no longer start, and reinstalls dependencies when the requirements change.
+Keep the **PC Bridge** folder together. Run the Windows launcher from the extracted folder. It creates a local Python environment on first use and checks Celio’s certificate against the Windows certificate store.
 
 1. Install Python 3.10 or newer for Windows. [Python for Windows](https://www.python.org/downloads/windows/)
 2. Open the extracted **PC Bridge** folder and double-click **Open Celio Bridge.cmd**. Let the first-run setup finish downloading the Python libraries. Use the same launcher each time you play.
 3. Keep the command window open. The bridge should open in your browser. If it doesn't, paste the local address from the command window into your browser.
 4. Select the ESP32's **Serial port** and click **Open port**. If the port is missing, click **Refresh**. To find the board's port, check which entry appears in **Device Manager → Ports (COM & LPT)** when you plug it in.
 
-The PC Bridge may call the relay **ESP32-S3** in a prompt or status message. Select the COM port for the relay you actually connected, regardless of that label.
+The page shows **PC Bridge 1.4.0** and **Regional servers**. The [bridge guide](<PC Bridge/README.md>) explains the messages in **Activity**.
 
 ## 4. Connect and play
 
@@ -123,7 +141,7 @@ The PC Bridge may call the relay **ESP32-S3** in a prompt or status message. Sel
    >
    > Occasionally, it takes a few tries to connect the DS to the PC Bridge. Watch the **Activity** box for the ping and pong messages (`DS-HELLO`, `PONG`, then `DS-PONG-OK`). If the connection doesn’t complete, press **L + R + SELECT** once to turn Wi-Fi off, then press **L + R + SELECT** again to turn it back on. Repeat until the bridge shows **DS Wi-Fi round trip passed**.
 
-2. The host selects the room size and clicks **Create room**. Everyone else joins with the four-digit code. Use **2 players** for a one-on-one battle or trade, **4 players** for Multi Battle, and **2, 3, or 4 players** for Record Mixing.
+2. The host selects the room size and clicks **Create room**. Everyone else enters the four-digit code, including any leading zeroes, and clicks **Join**. Use the updated bridge or a compatible regional Celio client on each PC. Use **2 players** for a one-on-one battle or trade, **4 players** for Multi Battle, and **2, 3, or 4 players** for Record Mixing.
 3. Wait for **DS Wi-Fi round trip passed** and **all players present** in the browser. At the upstairs Cable Club, have everyone choose the same activity. The in-game host confirms once the expected player count appears.
 4. When finished, exit the in-game link, then click **Leave room** in the browser. Use **Quit bridge** to close the bridge. If the relay stops mid-session, start again in a fresh room.
 
@@ -139,17 +157,29 @@ For Emerald **Record Mixing**, use a fresh room and choose **RECORD CORNER** at 
 | **COULD NOT READ THE SD CARD** | Check the card and its flashcart or TWiLight Menu++ setup. If the flashcart menu fails to launch the runner on DS Lite, try opening the `.nds` through TWiLight Menu++. |
 | The ROM list appears with a cartridge inserted | Power off, reseat the cartridge, then open the runner without holding SELECT. |
 | No COM port appears or the port won't open | Try a USB data cable, click **Refresh**, and close any Arduino Serial Monitor or other window using that port. |
-| The Wi-Fi check does not pass | **DS Wi-Fi round trip passed** confirms the local connection between the DS and the PC Bridge. If Wi-Fi is on, press **L + R + SELECT** once to turn it off and again to retry. Repeat until connected. Check that you flashed the [relay image for your board](<Celio Relay/README.md>) and opened its COM port. The original ESP32 and S3 relay filenames include `1.2.1`. The S2, C3, C5 and C6 filenames include `1.3.0`. |
-| **Room request failed** or a certificate error appears | Creating or joining a room checks the Windows PC's connection to Celio. Run **Open Celio Bridge.cmd** from the extracted **PC Bridge** folder and let setup finish. If the room still fails, include the full **Activity** message when reporting it. |
+| **No serial data** | Check the socket in the [relay table](<Celio Relay/README.md>). With the UART port open, press RESET on the relay once and look for `Ruby Celio USB relay ready`. |
+| **Relay ready** without `DS-HELLO` | Confirm the game is running. Use **L + R + SELECT** to switch Wi-Fi on. If it’s already on, toggle it off and on again. |
+| `PONG` appears without `DS-PONG-OK` | Look for `SENT_TO_DS PONG`. Turn DS Wi-Fi off and on again. Wait for **DS Wi-Fi round trip passed**. |
+| Wi-Fi passes but the room fails | Confirm all players use the updated bridge or a compatible Celio client. Create a fresh room and enter all four digits. Check the PC’s internet connection if the error continues. |
+| A certificate error appears | Launch the extracted bridge using **Open Celio Bridge.cmd**. Check Windows date and time. Include the **Activity** error when reporting a problem. |
 | The room is waiting for players | Check that everyone joined the same four-digit room and that the host selected the intended room size. |
 
 ## How the Celio link works
 
 The ARM9 runs the GBA game. At launch, the runner checks the game's link code against a known signature and uses the ROM revision where the hook requires it. On a match, it patches the wired Cable Club routines in memory for that session.
 
-The ARM7 sends the multiplayer commands over DS Wi-Fi to the ESP32, which relays them over USB to the Windows PC Bridge. The bridge connects to Celio. The same path works for cartridges and ROM files.
+The ARM7 sends the multiplayer commands over DS Wi-Fi to the ESP32, which relays them over USB to the Windows PC Bridge. This local exchange works before you create a room. The bridge then connects over the internet to Celio. Codes **0000–4999** identify US rooms and **5000–9999** identify Asia rooms. Players in different regions can join the same room by entering the same code.
 
-## Compatibility and test status
+## Hardware compatibility
+
+**PC Bridge 1.4.0 passed DS connection tests on all six supported ESP32 relay models.** Each test checked the connection from a Nintendo DS through the relay to the Windows bridge.
+
+| Relay models | USB socket | DS connection |
+| --- | --- | --- |
+| Original ESP32 / ESP-32S, ESP32-S3, ESP32-C3 | COM / UART | Passed on all three |
+| ESP32-S2, ESP32-C5, ESP32-C6 | Native USB | Passed on all three |
+
+### Earlier hardware results
 
 The included runner was verified on real **DSi and 3DS** hardware. A DS flashcart and TWiLight Menu++ both worked on each console. Hardware tests covered Download Play and Celio Relay on all six supported ESP32 models.
 
@@ -157,7 +187,7 @@ For **1.2.0**, we tested Slot 2 on a DS Lite with **R4, DSpico, and DSTWO**. We 
 
 Hardware tests of the build included in 1.1.0 passed for **2-player battles**, **4-player Multi Battle**, and **2-, 3-, and 4-player Record Mixing**. In the 3- and 4-player Record Mixing tests, everyone finished saving and a partner's Secret Base was visible after reloading.
 
-The 1.1.0 runners also passed local loopback tests with all four seats on both Slot 1 and Slot 2. The tests covered command exchange, dropped packets, and reopening the link in the same room. The table records earlier English retail revision coverage; 1.2.1 extended support to all 47 retail language and revision combinations.
+The table shows the supported English retail revisions. Version 1.2.1 extended support to all 47 retail language and revision combinations.
 
 | Game | Supported English GBA retail revisions |
 | --- | --- |
@@ -167,22 +197,15 @@ The 1.1.0 runners also passed local loopback tests with all four seats on both S
 | FireRed | Rev 0, Rev 1 |
 | LeafGreen | Rev 0, Rev 1 |
 
-In earlier builds, Ruby and Sapphire rev 0, rev 1, and rev 2 passed hardware revision checks. Local boot, save-path, and relay checks also passed for Ruby rev 2, Sapphire rev 2, and Emerald rev 0. FireRed and LeafGreen passed Single Battles, Double Battles, and trades on a DS Lite with both the Slot 1 and Slot 2 builds.
+Hardware tests covered revisions 0, 1 and 2 of Ruby and Sapphire, FireRed revision 0 and LeafGreen revision 1. FireRed and LeafGreen passed Single Battles, Double Battles and trades on a DS Lite with both the Slot 1 and Slot 2 builds.
 
-LeafGreen rev 1 was explicitly confirmed on hardware. FireRed rev 0 was explicitly confirmed on hardware.
-Local tests confirmed that Celio hooks install on both 1.0.0 runners for retail English FireRed rev 0 and rev 1, and LeafGreen rev 0 and rev 1.
+## Source and development
 
-## Ready-to-use files
-
-The release ZIP includes a ready-to-use Nintendo DS runner (`.nds`). Copy it to your SD card; no build is needed.
-
-The `Download Play` ZIPs are optional tools for making sender firmware for your ESP32 model. They use your own BIOS and Download Station dump. The files in `Celio Relay` are already built; flash the one for your board.
-
-See the [Download Play guide](<Download Play/README.md>) for the builders. Developers can find source and build details in [BUILD.md](https://github.com/ColtinDS/GBARunner-3-Celio/blob/main/BUILD.md).
+The [build guide](https://github.com/ColtinDS/GBARunner-3-Celio/blob/v1.4.0/BUILD.md) covers the runner, relay firmware, Download Play builders and the Windows bridge. For the packaged runner and Windows bridge, use the [release ZIP](https://github.com/ColtinDS/GBARunner-3-Celio/releases/download/v1.4.0/GBARunner3.Celio1.4.0.zip).
 
 ## AI assistance
 
-The Celio integration used AI assistance during development and documentation. The hardware results reported in this guide come from hands-on testing.
+AI assisted with development, testing and documentation. Hardware results above come from hands-on tests.
 
 ## Credits
 
@@ -192,7 +215,7 @@ The Celio integration used AI assistance during development and documentation. T
 - **Gericom**, **shutterbug2000**, and **Apache Thunder** developed HaxxStation, used for DS Download Play.
 - **FIX94** wrote [Wii DS ROM Sender](https://github.com/FIX94/wii-ds-rom-sender), a reference for the ESP32 sender’s packet format and timing.
 - **Celio-Link** created the Celio online linking platform and server infrastructure. [Celio-Link](https://github.com/Celio-Link)
-- **Ashton** is working on direct GBA link hardware emulation.
+- **Ashton** worked on direct GBA link hardware emulation.
 - **Lithium** helped with general project testing.
 - **Shinygati** collaborated on development and testing of 1.2.0/1.2.1 and developed the ESP32 sender firmware used by the Download Play builders.
 - **Penguin** tested the original ESP-32S Download Play sender and Celio relay on real hardware for 1.2.3.

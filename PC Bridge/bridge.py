@@ -1,14 +1,16 @@
-"""Local browser bridge for the S3 packet test and Celio rooms."""
+"""Local browser bridge for the ESP32 relay and Celio rooms."""
 
 import argparse
+import json
 import queue
 import re
 import threading
-import json
+import time
 import webbrowser
 from collections import deque
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from concurrent.futures import ThreadPoolExecutor
 from hmac import compare_digest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from secrets import token_urlsafe
 from uuid import uuid4
@@ -22,6 +24,7 @@ try:
 except ImportError:
     pass
 
+import requests
 import serial
 import socketio
 from serial.tools import list_ports
@@ -29,8 +32,6 @@ from serial.tools import list_ports
 from celio_link import MAX_PLAYERS
 from celio_relay import RubyRelaySession, requests_seat
 
-
-CELIO_SERVER = "https://celio-server.up.railway.app:443"
 ROOM_CODE = re.compile(r"[0-9]{4}")
 # There is no Start button: the link starts by itself when each game enters the
 # Cable Club (Celio assigns seats in the order the games get there).
@@ -38,61 +39,150 @@ READY_TEXT = "all players present · talk to the Cable Club attendant to start"
 SIO_TRACE = re.compile(r"SIO ([0-9A-F]{4}) ([0-9A-F]{4})")
 
 
+# Official Celio client, src/environments/environment.prod.ts (2027-01-01).
+# The server determines the code range. Preserve leading zeroes when joining.
+REGIONS = {
+    "US": "https://celio-server-us-staging.up.railway.app:443",
+    "Asia": "https://celio-server-asia-staging.up.railway.app:443",
+}
+
+
+def server_latency(url):
+    """Warm up TLS, then measure /ping over a persistent connection."""
+    try:
+        with requests.Session() as http:
+            with http.get(url + "/ping", timeout=3, allow_redirects=False) as response:
+                if response.status_code != 204:
+                    return float("inf")
+            best = float("inf")
+            for _ in range(2):
+                started = time.monotonic()
+                try:
+                    with http.get(url + "/ping", timeout=1.25, allow_redirects=False) as response:
+                        if response.status_code == 204:
+                            best = min(best, time.monotonic() - started)
+                except requests.RequestException:
+                    continue
+            return best
+    except requests.RequestException:
+        return float("inf")
+
+
+def room_servers(override, code):
+    if override:
+        return [("custom server", override)]
+    if code is not None:
+        region = "US" if int(code) < 5000 else "Asia"
+        return [(region, REGIONS[region])]
+    # Only compare regions when creating a room. A join must never cross regions.
+    with ThreadPoolExecutor(max_workers=len(REGIONS)) as pool:
+        timings = dict(zip(REGIONS, pool.map(server_latency, REGIONS.values())))
+    return sorted(REGIONS.items(), key=lambda entry: timings[entry[0]])
+
+
+def room_info(room, code):
+    if (not isinstance(room, dict) or not isinstance(room.get("id"), str)
+            or not ROOM_CODE.fullmatch(room["id"]) or (code is not None and code != room["id"])):
+        raise RuntimeError("Celio returned an invalid room code.")
+    if type(room.get("full")) is bool:  # Original server and local reference servers.
+        return {"id": room["id"], "full": room["full"]}
+    states = room.get("currentStates")
+    count = room.get("currentPlayers")
+    slot = room.get("slot")
+    if (not isinstance(states, list) or not 2 <= len(states) <= MAX_PLAYERS
+            or any(type(state) is not int or not 0 <= state <= 7 for state in states)
+            or type(count) is not int or not 1 <= count <= len(states)
+            or type(slot) is not int or not 0 <= slot < len(states)):
+        raise RuntimeError("Celio returned an invalid player list.")
+    # 0 = unused, 1 = waiting, 2..6 = occupied, 7 = disconnected.
+    active = sum(2 <= state <= 6 for state in states)
+    full = count == active >= 2 and not any(state in (1, 7) for state in states)
+    return {"id": room["id"], "full": full}
+
+
 class CelioRooms:
     def __init__(self, server, notify):
         self.server = server
         self.notify = notify
         self.identity = str(uuid4())
-        self.socket = socketio.Client(reconnection=False, request_timeout=4)
+        self.socket = None
         self.seen = set()
-        self.socket.on("partyReady", lambda data: self._room_event("ready", data))
-        self.socket.on("partyNotReady", lambda data: self._room_event("waiting", data))
-        self.socket.on("sessionClose", lambda data: self._room_event("closed", data))
-        self.socket.on("disconnect", lambda *_: self.notify("disconnected", None))
 
-    def _room_event(self, event, data):
-        event_id = data.get("uuid") if isinstance(data, dict) else None
-        if isinstance(event_id, str):
-            if event_id in self.seen:
+    def _open(self, region, url):
+        client = socketio.Client(reconnection=False, request_timeout=6)
+        self.socket = client
+        self.seen.clear()
+
+        def event(kind, data=None):
+            if self.socket is not client:
                 return True
-            self.seen.add(event_id)
-        self.notify(event, None)
-        return True
+            event_id = data.get("uuid") if isinstance(data, dict) else None
+            if isinstance(event_id, str):
+                if event_id in self.seen:
+                    return True
+                self.seen.add(event_id)
+            if kind == "player":
+                # partyReady announces a full room. A departed player cancels readiness.
+                if not isinstance(data, dict) or data.get("state") not in (1, 7):
+                    return True
+                kind = "waiting"
+            self.notify(kind, None)
+            return True
+
+        client.on("partyReady", lambda data=None: event("ready", data))
+        client.on("partyNotReady", lambda data=None: event("waiting", data))
+        client.on("playerStateChanged", lambda data: event("player", data))
+        client.on("sessionClose", lambda data=None: event("closed", data))
+        client.on("disconnect", lambda *_: event("disconnected"))
+        self.notify("log", f"Celio  Connecting to {region}…")
+        client.connect(url, transports=["websocket"],
+                       auth={"clientId": self.identity, "protocolVersion": 1}, wait_timeout=6)
 
     def enter(self, code=None, players=2):
         if code is None and (type(players) is not int or not 2 <= players <= MAX_PLAYERS):
             raise ValueError("Choose 2, 3, or 4 players.")
-        if code is not None and not ROOM_CODE.fullmatch(code):
+        if code is not None and (not isinstance(code, str) or not ROOM_CODE.fullmatch(code)):
             raise ValueError("Enter the four-digit room code.")
-        if not self.socket.connected:
-            self.seen.clear()
-            self.socket.connect(self.server, transports=["websocket"],
-                                auth={"clientId": self.identity}, wait_timeout=5)
+        self.disconnect()
+        servers = room_servers(self.server, code)
+        # A failed connection can be retried safely. Never repeat a submitted room request.
+        for region, url in servers + servers[:1]:
+            try:
+                self._open(region, url)
+                break
+            except (OSError, socketio.exceptions.ConnectionError) as error:
+                self.notify("log", f"Celio  Could not reach {region} ({error}).")
+                self.disconnect()
+        else:
+            raise RuntimeError("Could not connect to Celio. Check your internet connection and retry.")
         try:
             event, value = ("sessionCreate", players) if code is None else ("sessionJoin", code)
             result = self.socket.call(event, value, timeout=5)
+            if not isinstance(result, dict) or result.get("variant") not in ("Ok", "Err"):
+                raise RuntimeError("Celio returned an unexpected room response.")
+            if result["variant"] == "Err":
+                raise RuntimeError(str(result.get("error", "Room request rejected.")))
+            return room_info(result.get("value"), code)
         except socketio.exceptions.TimeoutError:
-            self.socket.disconnect()
+            self.disconnect()
             raise RuntimeError("Celio did not acknowledge the room request.") from None
-
-        if not isinstance(result, dict):
-            raise RuntimeError("Celio returned an unexpected room response.")
-        if result.get("variant") == "Err":
-            raise RuntimeError(str(result.get("error", "Room request rejected.")))
-        room = result.get("value")
-        if (result.get("variant") != "Ok" or not isinstance(room, dict)
-                or not isinstance(room.get("id"), str) or not ROOM_CODE.fullmatch(room["id"])
-                or type(room.get("full")) is not bool):
-            self.socket.disconnect()
-            raise RuntimeError("Celio returned an invalid room code or state.")
-        return room
+        except (OSError, ValueError, RuntimeError, socketio.exceptions.SocketIOError):
+            self.disconnect()
+            raise
 
     def leave(self):
-        if self.socket.connected:
-            self.socket.emit("sessionLeft")
+        try:
+            if self.socket and self.socket.connected:
+                self.socket.emit("sessionLeft")
+                # The official client allows the unacknowledged leave to flush first.
+                time.sleep(0.2)
+        finally:
+            self.disconnect()
 
     def disconnect(self):
-        self.socket.disconnect()
+        client, self.socket = self.socket, None
+        if client:
+            client.disconnect()
 
 
 class PacketRelay:
@@ -116,16 +206,16 @@ class PacketRelay:
             self.receive_trace(line.partition(" ")[2] if line.startswith("FROM_DS ")
                                else line.removeprefix("Wi-Fi received: "))
             return
-        self.notify("log", f"S3  {line}")
+        self.notify("log", f"Relay  {line}")
         if line == "FROM_DS DS-HELLO":
             if self.write(b"PONG\n") != 5:
                 raise serial.SerialTimeoutException("Incomplete PONG write.")
             self.waiting_for_confirmation = True
             self.notify("radio", "PONG sent. Waiting for the DS to confirm.")
-            self.notify("log", "PC → S3  PONG")
+            self.notify("log", "PC → relay  PONG")
         elif line == "Wi-Fi received: DS-HELLO":
             self.waiting_for_confirmation = True
-            self.notify("radio", "DS packet received. The S3 replies automatically.")
+            self.notify("radio", "DS packet received. The relay replies automatically.")
         elif line in ("FROM_DS DS-PONG-OK", "Wi-Fi received: DS-PONG-OK"):
             if self.waiting_for_confirmation:
                 self.waiting_for_confirmation = False
@@ -162,40 +252,92 @@ class PacketRelay:
 
 
 ESPRESSIF_USB_VID = 0x303A
+PORT_GUIDE = ("Use COM/UART on an ESP32-S3, original ESP32 or C3. "
+              "Use native USB on an S2, C5 or C6.")
+TOGGLE_GUIDE = ("With the game running, press L+R+SELECT to turn Wi-Fi on. "
+                "If already on, toggle it off and back on.")
 
 
-def uses_native_usb(port_name):
-    # The ESP32's own USB port (S2, S3, C3, C5, C6 "USB" firmware). TinyUSB on the
-    # S2 only sends once DTR is raised. DTR alone never resets these chips, and
-    # boards on a USB-to-UART chip keep DTR and RTS low as before.
-    return any(port.device == port_name and port.vid == ESPRESSIF_USB_VID
-               for port in list_ports.comports())
+def port_info(port):
+    if port.vid == ESPRESSIF_USB_VID:
+        return "ESP32 native USB", ("Native USB detected. For the supplied ESP32-S3 relay, "
+                                    "move the cable to the board’s COM/UART socket and click Refresh. "
+                                    "Native USB is correct for S2, C5 and C6.")
+    if (port.vid, port.pid) == (0x1209, 0xB011):
+        return "GBLink USB", "GBLink USB is a separate device. Choose your ESP32 relay port."
+    if port.vid in (0x1A86, 0x10C4, 0x0403, 0x067B):
+        return "USB to UART", "COM/UART adapter detected. Use this for the original ESP32, S3 or C3 relay."
+    return port.description or "Serial", PORT_GUIDE
 
 
 def serial_worker(port_name, stop, notify, ruby_transport=lambda: None):
     try:
-        with serial.Serial(baudrate=115200, timeout=0.15, write_timeout=0.5) as connection:
+        port = next((p for p in list_ports.comports() if p.device == port_name), None)
+        if not port:
+            raise serial.SerialException("Port disconnected. Click Refresh and select it again.")
+        label, hint = port_info(port)
+        with serial.Serial(baudrate=115200, timeout=0.10, write_timeout=0.5) as connection:
             connection.port = port_name
             connection.dtr = False
             connection.rts = False
             connection.open()
-            if uses_native_usb(port_name):
-                connection.dtr = True
-            notify("radio", f"{port_name} open. Press L+R+SELECT in GBARunner 3 to switch Wi-Fi on.")
+            if port.vid == ESPRESSIF_USB_VID:
+                connection.dtr = True  # Native USB, including TinyUSB on the S2.
+            notify("log", f"Serial  {port_name} open at 115200 baud ({label}). Waiting for DS-HELLO.")
+            notify("radio", f"{port_name} open. {TOGGLE_GUIDE}")
             notify("serial_opened", None)
             relay = PacketRelay(connection.write, notify, ruby_transport)
             pending = bytearray()
+            received = 0
+            ready = False
+            deadline = time.monotonic() + 12
             while not stop.is_set():
-                pending.extend(connection.read(min(max(connection.in_waiting, 1), 256)))
+                chunk = connection.read(min(max(connection.in_waiting, 1), 256))
+                received += len(chunk)
+                pending.extend(chunk.replace(b"\r", b"\n"))
                 while (end := pending.find(b"\n")) != -1:
-                    line = pending[:end].strip()
+                    line = pending[:end].strip(b"\x00 \t")
                     del pending[:end + 1]
-                    if 0 < len(line) <= 256:
-                        relay.receive(line.decode("ascii", errors="replace"))
+                    if not line or len(line) > 256:
+                        continue
+                    line = line.decode("ascii", errors="replace")
+                    # A reset banner can be the first thing seen on a UART port.
+                    if line.startswith("Ruby Celio USB relay ready"):
+                        ready = True
+                        relay.waiting_for_confirmation = False
+                        deadline = time.monotonic() + 12
+                        notify("radio", f"Celio relay ready. {TOGGLE_GUIDE}")
+                    elif line in ("Access point failed", "Ruby relay UDP bind failed"):
+                        deadline = None
+                        relay.waiting_for_confirmation = False
+                        notify("radio", f"{line}. Press RESET on the relay and retry.")
+                    elif line in ("FROM_DS DS-HELLO", "Wi-Fi received: DS-HELLO"):
+                        # Answer every retry. Repeated requests must not postpone the warning.
+                        if not relay.waiting_for_confirmation:
+                            deadline = time.monotonic() + 5
+                    elif line in ("FROM_DS DS-PONG-OK", "Wi-Fi received: DS-PONG-OK"):
+                        if relay.waiting_for_confirmation:
+                            deadline = None
+                    elif line.startswith(("FROM_RUBY ", "FROM_DS SIO")):
+                        deadline = None
+                    relay.receive(line)
                 if len(pending) > 256:
                     pending.clear()
+                if deadline is not None and time.monotonic() >= deadline:
+                    if relay.waiting_for_confirmation:
+                        message = "No DS-PONG-OK after DS-HELLO. Toggle DS Wi-Fi off and on with L+R+SELECT."
+                    elif ready:
+                        message = f"Relay ready, no DS-HELLO yet. {TOGGLE_GUIDE}"
+                    elif received:
+                        message = f"{port_name} received data but no Celio greeting. Check the relay firmware. {hint}"
+                    else:
+                        message = (f"No serial data on {port_name}. {hint} "
+                                   "If using COM/UART, press RESET once to check for the relay startup message.")
+                    notify("log", f"Serial  {message}")
+                    notify("radio", message)
+                    deadline = None
     except (OSError, serial.SerialException) as error:
-        notify("radio", f"Serial error on {port_name}. Check that the port is free.")
+        notify("radio", f"Serial error on {port_name}. Check the cable, close other serial apps and click Refresh.")
         notify("log", f"Serial error  {error}")
     else:
         notify("radio", f"{port_name} closed.")
@@ -220,7 +362,7 @@ class Bridge:
         self.serial_stop = None
         self.serial_ready = False
         self.port = ""
-        self.radio_state = "Select the ESP32-S3 serial port."
+        self.radio_state = "Select the ESP32 relay port."
         self.room_id = ""
         self.room_full = False
         self.room_pending = False
@@ -246,11 +388,13 @@ class Bridge:
         self.activity.append(line)
 
     def refresh_ports(self):
-        self.ports = sorted(port.device for port in list_ports.comports())
+        self.port_info = {p.device: port_info(p) for p in list_ports.comports()}
+        self.ports = sorted(self.port_info)
 
     def snapshot(self):
         return {
             "ports": self.ports,
+            "port_info": self.port_info,
             "port": self.port,
             "serial_status": self.radio_state,
             "serial_connected": self.serial_stop is not None,
@@ -260,6 +404,7 @@ class Bridge:
             "room_pending": self.room_pending,
             "partner_present": self.room_full,
             "link_active": self.ruby_running,
+            "needs_fresh_room": bool(self.room_id and self.ruby_used_room and not self.ruby_running),
             "link_stopping": self.ruby_running and self.ruby_session.stop.is_set(),
             "activity": list(self.activity),
         }
@@ -277,7 +422,7 @@ class Bridge:
                 raise ValueError("Close the connected port first.")
             self.refresh_ports()
             if name not in self.ports:
-                raise ValueError("Select an available ESP32-S3 port.")
+                raise ValueError("Select an available ESP32 relay port.")
             self.port = name
             self.serial_stop = threading.Event()
             self.radio_state = f"Opening {name}…"
@@ -347,7 +492,7 @@ class Bridge:
     def update_room_status(self, event, value):
         if event == "entered":
             self.room_pending = False
-            if not self.room.socket.connected:
+            if not self.room.socket or not self.room.socket.connected:
                 self.room_state = "Disconnected from Celio."
                 return
             self.room_id = value["id"]
@@ -378,6 +523,8 @@ class Bridge:
                 self.pending_partner = full
             elif self.room_id and not self.room_pending:
                 self.room_full = full
+                if self.ruby_used_room and not self.ruby_running:
+                    return
                 if not full and self.ruby_running:
                     self.ruby_session.stop.set()
                 suffix = READY_TEXT if full else "waiting for players"
@@ -408,6 +555,8 @@ class Bridge:
                         self.start_counter_link()
                     elif event == "ruby_stopped":
                         self.ruby_running = False
+                        if self.room_id:
+                            self.room_state = "Link stopped. Leave this room and create or join a fresh one."
                         self.log("RSEFRLG  Relay stopped. Create or join a fresh room for another link.")
                     else:
                         self.update_room_status(event, value)
@@ -521,7 +670,7 @@ class BridgeRequest(BaseHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser(description="Open the local GBARunner 3 Celio bridge.")
-    parser.add_argument("--server", default=CELIO_SERVER, help="Celio server URL")
+    parser.add_argument("--server", help="Override regional routing with one Celio server URL")
     parser.add_argument("--port", default=0, type=int, help="Local HTTP port (default: automatically select a free port)")
     parser.add_argument("--no-browser", action="store_true", help="Print the bridge URL for manual opening")
     args = parser.parse_args()

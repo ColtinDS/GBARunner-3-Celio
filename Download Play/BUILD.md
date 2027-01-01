@@ -1,6 +1,6 @@
 # Download Play builder source
 
-The six [1.3.0 model ZIPs](README.md) are the standalone Windows builders. They include the current sender C source, sanitized linked firmware base, BIOS-free runner template, and local Python builder. Extract the ZIP for your board and double-click `Build with my files.cmd`. The output is a board-specific `.bin` for flash address `0x0`.
+The 1.4.0 release reuses all six [1.3.0 model ZIPs](README.md) unchanged. These are the standalone Windows builders. They include the current sender C source, sanitized linked firmware base, BIOS-free runner template, and local Python builder. Extract the ZIP for your board and double-click `Build with my files.cmd`. The output is a board-specific `.bin` for flash address `0x0`.
 
 **Protect your original files.** Save the sender under a new filename in a separate folder. If Windows asks to replace a file, cancel and pick a new name. Selecting your BIOS or Station dump as the output can overwrite it. The command-line options `--output` and `--assets-output` must each point to a separate new file.
 

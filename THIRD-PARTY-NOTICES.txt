@@ -10,8 +10,8 @@ The color profiles use Libretro shader values credited to hunterk and Pokefan531
 The color lookup table implementation credits profi200.
 
 Runner source and individual file notices
-https://github.com/ColtinDS/GBARunner-3-Celio/tree/v1.3.0/Runner
-https://github.com/ColtinDS/GBARunner-3-Celio/tree/v1.3.0/Download%20Play/runner
+https://github.com/ColtinDS/GBARunner-3-Celio/tree/v1.4.0/Runner
+https://github.com/ColtinDS/GBARunner-3-Celio/tree/v1.4.0/Download%20Play/runner
 
 The following notices apply to the named components. Files marked MPL 2.0
 retain their individual notices. See https://www.mozilla.org/MPL/2.0/.

@@ -1,6 +1,8 @@
 # Celio relay firmware
 
-Choose the folder for your ESP32 model. Flash its firmware with the [ESP Web Tool](https://esptool.spacehuhn.com/) at address `0x0`.
+**Upgrading from 1.3.0?** All six relay images are unchanged. Use the new [PC Bridge](<../PC Bridge/README.md>) with your current relay. You can skip flashing.
+
+For a first installation, choose the folder for your ESP32 model. Flash its firmware with the [ESP Web Tool](https://esptool.spacehuhn.com/) at address `0x0`.
 
 | Model | Firmware |
 | --- | --- |
@@ -11,11 +13,11 @@ Choose the folder for your ESP32 model. Flash its firmware with the [ESP Web Too
 | ESP32-C5, native USB | [Celio-Relay-ESP32C5-USB-1.3.0.bin](ESP32-C5/Celio-Relay-ESP32C5-USB-1.3.0.bin) |
 | ESP32-C6, native USB | [Celio-Relay-ESP32C6-USB-1.3.0.bin](ESP32-C6/Celio-Relay-ESP32C6-USB-1.3.0.bin) |
 
-Use the USB-to-serial **COM/UART** port for the original ESP32 / ESP-32S, S3 and C3. Use **native USB** for S2, C5 and C6. The UART builds use 115200 baud. The original ESP32 and S3 files keep their `1.2.1` filenames in the 1.3.0 package.
+Use the USB-to-serial **COM/UART** port for the original ESP32 / ESP-32S, S3 and C3. Use **native USB** for S2, C5 and C6. The UART builds use 115200 baud. The original ESP32 and S3 files keep their `1.2.1` filenames in the 1.4.0 package. The other four relay images keep their 1.3.0 filenames.
 
-The PC Bridge may call the relay **ESP32-S3** in a prompt or status message. Select the COM port for the relay you actually connected, regardless of that label.
+The 1.4.0 bridge labels common adapters **USB to UART** and Espressif ports **ESP32 native USB**. Windows can assign a COM number to either. On an S3 with two sockets, connect to **COM/UART** for the supplied relay. After moving the cable, click **Refresh** and select the newly listed port.
 
-The relay source is the [CelioRelay Arduino sketch](https://github.com/ColtinDS/GBARunner-3-Celio/blob/v1.3.0/Celio%20Relay/CelioRelay/CelioRelay.ino), with its protocol definitions in [RubyWire.h](https://github.com/ColtinDS/GBARunner-3-Celio/blob/v1.3.0/Celio%20Relay/CelioRelay/RubyWire.h). See the [build guide](https://github.com/ColtinDS/GBARunner-3-Celio/blob/v1.3.0/BUILD.md) for local developer build commands.
+The relay source is the [CelioRelay Arduino sketch](https://github.com/ColtinDS/GBARunner-3-Celio/blob/v1.4.0/Celio%20Relay/CelioRelay/CelioRelay.ino), with its protocol definitions in [RubyWire.h](https://github.com/ColtinDS/GBARunner-3-Celio/blob/v1.4.0/Celio%20Relay/CelioRelay/RubyWire.h). See the [build guide](https://github.com/ColtinDS/GBARunner-3-Celio/blob/v1.4.0/BUILD.md) for local developer build commands.
 
 ## Flash the relay
 
@@ -27,6 +29,8 @@ The relay source is the [CelioRelay Arduino sketch](https://github.com/ColtinDS/
 The [Download Play sender](../Download%20Play/README.md) is separate firmware. Use a second board or reflash one board when switching modes.
 
 ## Check the DS connection
+
+The DS connection with PC Bridge 1.4.0 passed hardware testing on all six relay models.
 
 Open the relay’s COM port in the PC Bridge. With the game running on the DS, press **L + R + SELECT** to turn Wi-Fi on. Look for `DS-HELLO`, `PONG` and `DS-PONG-OK` in **Activity**.
 

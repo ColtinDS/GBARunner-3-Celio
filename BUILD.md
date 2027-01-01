@@ -1,6 +1,6 @@
-# Build notes for GBARunner 3 Celio 1.3.0 (final)
+# Build notes for GBARunner 3 Celio 1.4.0 (final)
 
-The 1.3.0 release ZIP includes the ready-to-use runner, Windows bridge, six Celio relay firmware choices, and six Download Play sender builders. Each sender builder uses an included BIOS-free template, needs your local BIOS and Download Station dump, and saves one board-specific `.bin`. See [Download Play/BUILD.md](<Download Play/BUILD.md>). The runner source includes Shinygati's 1.2.1 changes.
+The 1.4.0 release ZIP includes the ready-to-use runner, Windows bridge, six Celio relay firmware choices, and six Download Play sender builders. Each sender builder uses an included BIOS-free template, needs your local BIOS and Download Station dump, and saves one board-specific `.bin`. See [Download Play/BUILD.md](<Download Play/BUILD.md>). The runner source includes Shinygati's 1.2.1 changes.
 
 The runner code is in `Runner/GBARunner3`. It includes the ARM7, ARM9, bootstrap, and bundled libtwl components. The developer build uses the project-local libnds 1.8.3 in `Runner/libnds-1.8.3`.
 
@@ -15,7 +15,7 @@ The runner code is in `Runner/GBARunner3`. It includes the ARM7, ARM9, bootstrap
 | Celio relay firmware | `Celio Relay/CelioRelay/CelioRelay.ino` |
 | Windows bridge | `PC Bridge/bridge.py` and `PC Bridge/README.md` |
 
-The six Download Play builder ZIPs contain their own README and sender source. Start with the guide in the matching ZIP. `Celio Relay` contains the firmware files to flash and the shared relay sketch.
+The 1.4.0 update changes the Windows bridge. All six Download Play builder ZIPs retain their 1.3.0 names and contain their own README and sender source. Start with the guide in the matching ZIP. `Celio Relay` contains the firmware files to flash and the shared relay sketch.
 
 ## Nintendo DS runner source
 
@@ -50,7 +50,7 @@ UART builds talk on the chip's serial pins, which a USB-to-serial chip carries t
 
 ## Windows browser bridge
 
-The 1.3.0 ZIP includes the same [bridge.py](<PC Bridge/bridge.py>) as this source tree. When the bridge opens an Espressif native USB port (vendor ID `0x303A`), it raises DTR so the relay can send data. On USB-to-UART adapters it leaves DTR and RTS low.
+The 1.4.0 ZIP includes the same [bridge.py](<PC Bridge/bridge.py>) as this source tree. When the bridge opens an Espressif native USB port (vendor ID `0x303A`), it raises DTR so the relay can send data. On USB-to-UART adapters it leaves DTR and RTS low.
 
 The Windows entry point is `PC Bridge/Open Celio Bridge.cmd`. On first run, it uses the installed Python 3.10+ to create an isolated `.venv` and install `requirements.txt`. It then launches `bridge.py` each time you open it. The server listens on a loopback address and opens `index.html` in the default browser. Opening the HTML directly shows the start instructions.
 
@@ -63,6 +63,20 @@ py -3 -m venv .venv
 ```
 
 Use `--no-browser` to start the service and print its URL for manual opening. Use `--server` to target a local Celio reference server during development.
+
+### Regional routing
+
+The [official Celio client configuration](https://github.com/Celio-Link/Celio-Client/blob/616e330007a5801647d0daf939703f0faf7897f1/src/environments/environment.prod.ts) defines the two regions. Hosting compares HTTPS `/ping` times. Joining uses the room code range directly. The Socket.IO WebSocket handshake includes a client ID and `protocolVersion` set to `1`. Both the current player-state reply and the earlier `full` field are supported. An explicit `--server URL` bypasses regional selection, which is useful for a local server.
+
+### Offline bridge checks
+
+After installing the bridge dependencies above, run this from the **PC Bridge** folder in the source checkout.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m unittest discover -s ..\tests -p "test_pc_bridge.py" -v
+```
+
+The [test suite](tests/test_pc_bridge.py) uses simulated serial and Socket.IO connections. It checks port behavior, missing messages, regional routing, room replies and retries. It does not open a COM port or create a live room.
 
 ### Check the DS connection
 

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="202" viewBox="0 0 1120 202" role="img" aria-labelledby="title desc">
+  <title id="title">How a Celio room connects to your DS</title>
+  <desc id="desc">The DS connects to the ESP32 relay over Wi-Fi. The relay connects by USB to the PC Bridge, which connects over the internet to a Celio room.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="0.35">
+      <stop stop-color="#0c2435"/><stop offset="1" stop-color="#131a32"/>
+    </linearGradient>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" fill="#97b5e5" opacity=".15"/>
+    </pattern>
+    <g id="route" fill="none" stroke="#6de6c4" stroke-width="3" stroke-linejoin="round">
+      <path d="M0 0h144" stroke-dasharray="6 6"/>
+      <path d="M10-8 0 0l10 8m124-16 10 8-10 8"/>
+    </g>
+    <g id="pins" fill="#efbc66">
+      <path d="M0 0h7v6H0zm0 11h7v6H0zm0 11h7v6H0zm0 11h7v6H0zm0 11h7v6H0zm0 11h7v6H0zm0 11h7v6H0z"/>
+    </g>
+  </defs>
+  <rect width="1120" height="202" rx="18" fill="url(#bg)"/>
+  <rect width="1120" height="202" rx="18" fill="url(#grid)"/>
+  <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
+    <g fill="#f5f9ff" font-weight="700" font-size="23">
+      <text x="125" y="170">Nintendo DS</text>
+      <text x="415" y="170">ESP32 relay</text>
+      <text x="705" y="170">PC Bridge</text>
+      <text x="995" y="170">Celio room</text>
+    </g>
+    <g fill="#8af4d4" font-weight="600" font-size="20">
+      <text x="270" y="69">Wi-Fi</text>
+      <text x="560" y="69">USB</text>
+      <text x="850" y="69">Internet</text>
+    </g>
+  </g>
+  <g xmlns:xlink="http://www.w3.org/1999/xlink">
+    <use xlink:href="#route" x="198" y="88"/>
+    <use xlink:href="#route" x="488" y="88"/>
+    <use xlink:href="#route" x="778" y="88"/>
+  </g>
+  <g transform="translate(125 79)" stroke-linejoin="round">
+    <g fill="#243c59" stroke="#e4efff" stroke-width="4">
+      <rect x="-56" y="-50" width="112" height="47" rx="8"/>
+      <rect x="-56" y="2" width="112" height="47" rx="8"/>
+    </g>
+    <path fill="#84e7da" d="M-25-43h50v33h-50z"/>
+    <path fill="#257276" d="M-25-10v-7h6v-6h6v-6h7v6h6v6h7v-5h8v-5h10v17z"/>
+    <rect x="10" y="-39" width="7" height="7" fill="#ffdb8d"/>
+    <path stroke="#abc4e0" stroke-width="3" d="M-46-31h10m-10 7h10m72-7h10m-10 7h10"/>
+    <rect x="-25" y="9" width="50" height="33" rx="2" fill="#132439" stroke="#9db9dc" stroke-width="2"/>
+    <path stroke="#78eace" stroke-width="3" fill="none" d="M-19 23h9v-8H2v13h15v8"/>
+    <path stroke="#ecf5ff" stroke-width="5" d="M-48 25h18m-9-9v18"/>
+    <g fill="#ffd084"><circle cx="39" cy="17" r="3"/><circle cx="39" cy="32" r="3"/><circle cx="32" cy="24" r="3"/><circle cx="46" cy="24" r="3"/></g>
+  </g>
+  <g transform="translate(415 79)" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <rect x="-38" y="-47" width="76" height="95" rx="7" fill="#114b52" stroke="#7cf3cf" stroke-width="3"/>
+    <use xlink:href="#pins" x="-42" y="-35"/><use xlink:href="#pins" x="35" y="-35"/>
+    <path stroke="#f4cb7e" stroke-width="3" fill="none" d="M-19-19v-19h8v10h8v-10h8v10h8v-10h8v19"/>
+    <rect x="-23" y="-19" width="46" height="37" rx="3" fill="#dfecfa"/>
+    <path stroke="#59728a" stroke-width="3" d="M-14-8H8m-22 8h28m-28 8H1"/>
+    <path stroke="#6de6c4" stroke-width="2" fill="none" d="M-17 18v9h-11m46-9v6l9 9"/>
+    <rect x="-13" y="32" width="26" height="20" rx="4" fill="#243c59" stroke="#e4efff" stroke-width="3"/>
+    <rect x="-7" y="40" width="14" height="5" rx="2" fill="#96abc5"/>
+    <circle cx="25" cy="35" r="4" fill="#ffce71"/>
+  </g>
+  <g transform="translate(705 79)" stroke-linejoin="round">
+    <rect x="-53" y="-41" width="106" height="77" rx="7" stroke="#e4efff" stroke-width="4" fill="#162c47"/>
+    <path d="M-50-23H50" stroke="#617fa4" stroke-width="2"/>
+    <circle cx="-40" cy="-32" r="3" fill="#ffd084"/><circle cx="-29" cy="-32" r="3" fill="#78eace"/>
+    <path fill="none" stroke="#78eace" stroke-width="4" d="M-38-7h30m-30 12h48m-48 12h22M21 6l7 7L41-4"/>
+    <path d="M-62 37H62l-8 10H-54z" fill="#abc4e0" stroke="#e4efff" stroke-width="3"/>
+  </g>
+  <g transform="translate(995 79)" fill="none" stroke="#9bb9e6" stroke-width="3">
+    <circle r="46" fill="#162d48" stroke="#e4efff" stroke-width="4"/>
+    <ellipse rx="23" ry="46"/><path d="M0-46v92M-46 0h92M-38-26q38 14 76 0M-38 26q38-14 76 0"/>
+    <path d="M-39 15 0-19 38 12" stroke="#76f0ce" stroke-width="5"/>
+    <g fill="#ffce71" stroke="#13263d" stroke-width="3">
+      <circle cx="-39" cy="15" r="8"/><circle cy="-19" r="8"/><circle cx="38" cy="12" r="8"/>
+    </g>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 # DS Download Play builders
 
-Version 1.3.0 (final) adds ESP32-S2, ESP32-C3, ESP32-C5, and ESP32-C6 builders to the original ESP32 and ESP32-S3 choices. The C5 and C6 builders include radio setup fixes found during hardware testing. Choose the builder for your board.
+GBARunner 3 Celio 1.4.0 includes the same six hardware-tested 1.3.0 builders. Choose the one for your board. Keep your current sender if it already works. The regional server update only requires the new [PC Bridge](<../PC Bridge/README.md>).
 
 | Board | Builder | Output |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Hardware testing covered all six sender models. The standard flashcart or TWiLig
 
 After downloading the runner, Celio connectivity requires a board running the separate [Celio relay firmware](../Celio%20Relay/README.md). A single ESP32 board must be reflashed between sender and relay modes, or use a second board.
 
-The model ZIPs contain the current sender source and the local builder. The repository also retains the older creator source for development; use the model ZIPs above for 1.3.0. See [BUILD.md](BUILD.md) for the source layout.
+The model ZIPs contain the current sender source and the local builder. The repository also retains older creator source for development. Use the model ZIPs above to reproduce the included sender versions. See [BUILD.md](BUILD.md) for the source layout.
 
 ## Credits
 

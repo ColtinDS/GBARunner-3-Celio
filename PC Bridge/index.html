@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GBARunner 3 Celio</title>
+  <title>GBARunner 3 Celio · PC Bridge 1.4.0</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
@@ -12,7 +12,7 @@
     <header class="page-header">
       <div>
         <h1>GBARunner 3 Celio</h1>
-        <p>Pokémon battles and trades over Celio</p>
+        <p>PC Bridge 1.4.0 · Regional servers</p>
       </div>
       <button id="quit" class="quiet" disabled>Quit bridge</button>
     </header>
@@ -20,12 +20,13 @@
 
     <div class="grid">
       <section aria-labelledby="device-heading">
-        <h2 id="device-heading">Connect the ESP32-S3</h2>
+        <h2 id="device-heading">Connect the ESP32 relay</h2>
         <label for="port">Serial port</label>
         <div class="port-controls">
           <select id="port" disabled><option value="">Select a port</option></select>
           <button id="refresh" class="quiet" disabled>Refresh</button>
         </div>
+        <p id="port-hint" class="hint">Use COM/UART on an S3, original ESP32 or C3. Use native USB on an S2, C5 or C6.</p>
         <button id="serial" class="primary" disabled>Open port</button>
         <p id="serial-status" class="status" role="status">Waiting for the local bridge.</p>
         <p class="hint">Wait for <strong>DS Wi-Fi round trip passed</strong> and <strong>all players present</strong> before talking to the Cable Club attendant.</p>

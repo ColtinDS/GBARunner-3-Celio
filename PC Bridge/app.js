@@ -28,14 +28,16 @@ function render() {
 
   const ports = get("port");
   const choices = Array.from(ports.options).map(option => option.value);
-  if (choices.join(",") !== ["", ...state.ports].join(",")) {
+  if (choices.length !== state.ports.length + 1 || choices.join(",") !== ["", ...state.ports].join(",")) {
     const selected = ports.value;
     ports.replaceChildren(new Option(state.ports.length ? "Select a port" : "No ports found", ""));
-    state.ports.forEach(name => ports.add(new Option(name, name)));
+    state.ports.forEach(name => ports.add(new Option(name + " · " + state.port_info[name][0], name)));
     ports.value = state.ports.includes(selected) ? selected : state.ports.length === 1 ? state.ports[0] : "";
   }
   if (state.port && state.ports.includes(state.port)) ports.value = state.port;
 
+  setText("port-hint", state.port_info[ports.value]?.[1] ||
+    "Use COM/UART on an S3, original ESP32 or C3. Use native USB on an S2, C5 or C6.");
   ports.disabled = pending || state.serial_connected;
   get("refresh").disabled = pending || state.serial_connected;
   get("serial").disabled = pending || state.serial_closing || (!state.serial_connected && !ports.value);
@@ -55,7 +57,8 @@ function render() {
   get("quit").disabled = pending;
   setText("room-status", state.room_status);
   setText("room-code", state.room_code);
-  setText("link-status", state.link_stopping ? "Stopping the link…" : state.link_active
+  setText("link-status", state.needs_fresh_room ? "Leave the room before starting a new link."
+    : state.link_stopping ? "Stopping the link…" : state.link_active
     ? "Game link is active. See Activity for the handshake status."
     : "The link starts automatically when you choose an activity at the counter.");
 

@@ -201,7 +201,7 @@ class RubyRelaySession:
             self.notify("log", "RSEFRLG  The game ended the link.")
             return False
         if monotonic() - last_poll >= 5:
-            raise RubyLinkError("The DS stopped polling the S3 relay.")
+            raise RubyLinkError("The DS stopped polling the ESP32 relay.")
         if self.link.phase is Phase.IDLE:
             if not game & READY:
                 return True
@@ -210,7 +210,7 @@ class RubyRelaySession:
             if event == "seat":
                 seat, count = value
                 if count > 2 and not game & MULTI_PEER:
-                    raise RubyLinkError("This room requires the GBARunner 3 Celio 1.1.0 runner.")
+                    raise RubyLinkError("This room needs multi-player support. Use the runner included with GBARunner 3 Celio 1.4.0.")
                 self.transport.assign_seat(seat, count)
                 self.notify("log", f"RSEFRLG  Assigned player {seat + 1} of {count}.")
             elif event == "start_handshake":
